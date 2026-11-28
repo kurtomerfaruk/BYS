@@ -7,7 +7,6 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
@@ -133,15 +132,6 @@ public class TabUretimController extends AbstractController<TabUretim> {
     }
 
     private void refreshTalepDetail() {
-        if (tabTalepController.getSelected() == null || seciliTalep == null
-                || !java.util.Objects.equals(tabTalepController.getSelected().getId(), seciliTalep.getId())) {
-            return;
-        }
-        tabTalepController.readInfo();
-        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
-        if (context.getPartialViewContext().isAjaxRequest()
-                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
-            PrimeFaces.current().ajax().update(":TabTalepViewForm");
-        }
+        tabTalepController.refreshIfSelected(seciliTalep);
     }
 }

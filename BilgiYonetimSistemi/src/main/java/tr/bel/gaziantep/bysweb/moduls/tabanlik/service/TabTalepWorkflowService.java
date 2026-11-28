@@ -83,26 +83,24 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         }
 
         EnumTabTalepIslem action = resolveAppointmentAction(tur, talep.getDurum());
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkGuards(talep, action, tur);
-
-        SyKullanici kullanici = Util.getSyKullanici();
-        TabRandevu randevu = TabRandevu.builder()
-                .tabTalep(talep)
-                .tabKisi(talep.getTabKisi())
-                .randevuTuru(tur)
-                .randevuTarihi(randevuTarihi)
-                .durum(EnumTabRandevuDurumu.PLANLANDI)
-                .olusturan(kullanici)
-                .aciklama(aciklama)
-                .build();
-        em.persist(randevu);
-        em.flush();
-
-        doTransition(talep, action, aciklama == null || aciklama.isBlank()
+        String aciklamaGecis = aciklama == null || aciklama.isBlank()
                 ? tur.getDisplayValue() + " randevusu oluşturuldu."
-                : aciklama);
+                : aciklama;
+        run(talep, action, aciklamaGecis, () -> {
+            checkGuards(talep, action, tur);
+            SyKullanici kullanici = Util.getSyKullanici();
+            TabRandevu randevu = TabRandevu.builder()
+                    .tabTalep(talep)
+                    .tabKisi(talep.getTabKisi())
+                    .randevuTuru(tur)
+                    .randevuTarihi(randevuTarihi)
+                    .durum(EnumTabRandevuDurumu.PLANLANDI)
+                    .olusturan(kullanici)
+                    .aciklama(aciklama)
+                    .build();
+            em.persist(randevu);
+            em.flush();
+        });
     }
 
     /**
@@ -117,10 +115,7 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         if (talep == null) {
             throw new IllegalArgumentException("Talep kaydı bulunamadı.");
         }
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
-        doTransition(talep, action, description);
+        run(talep, action, description, null);
     }
 
     /**
@@ -168,43 +163,71 @@ public class TabTalepWorkflowService implements java.io.Serializable {
             throw new IllegalArgumentException("Talep kaydı bulunamadı.");
         }
         EnumTabTalepIslem action = EnumTabTalepIslem.OLCUM_GIR;
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
+        String aciklama = olcum.getAciklama();
+        run(talep, action, aciklama, () -> {
+            if (!randevuService.existsAttended(talep, EnumTabRandevuTuru.OLCU)) {
+                throw new IllegalArgumentException("Ölçüm randevusu gerçekleşmeden ölçüm girilemez.");
+            }
+            validateOlcumDetaylari(olcum);
 
-        if (!randevuService.existsAttended(talep, EnumTabRandevuTuru.OLCU)) {
-            throw new IllegalArgumentException("Ölçüm randevusu gerçekleşmeden ölçüm girilemez.");
+            olcum.setTabTalep(talep);
+            olcum.setOlcumYapan(Util.getSyKullanici());
+            if (olcum.getOlcumTarihi() == null) {
+                olcum.setOlcumTarihi(LocalDateTime.now());
+            }
+
+            // Formda kullanılan detay nesneleri @ViewScoped bean'de yeniden kullanılır;
+            // bir önceki kayıttan ID almış olabilirler. Cascade PERSIST detached child
+            // hatası vermemesi için değerlerden daima yeni (transient) detaylar üret.
+            List<TabOlcumDetay> yeniDetaylar = new ArrayList<>();
+            for (TabOlcumDetay kaynak : olcum.getDetayList()) {
+                TabOlcumDetay detay = TabOlcumDetay.builder()
+                        .ayakTarafi(kaynak.getAyakTarafi())
+                        .ayakNumarasi(kaynak.getAyakNumarasi())
+                        .uzunluk(kaynak.getUzunluk())
+                        .genislik(kaynak.getGenislik())
+                        .topukGenisligi(kaynak.getTopukGenisligi())
+                        .kavisYuksekligi(kaynak.getKavisYuksekligi())
+                        .aciklama(kaynak.getAciklama())
+                        .build();
+                detay.setTabOlcum(olcum);
+                yeniDetaylar.add(detay);
+            }
+            olcum.setDetayList(yeniDetaylar);
+            em.persist(olcum);
+            em.flush();
+        });
+    }
+
+    /**
+     * Randevuya geliş işleminin tek uygulaması. Ölçüm ve teslimat randevuları
+     * yalnızca tür ve işlem enum'u bakımından farklıdır; kurallar ortaktır.
+     */
+    private void markArrival(Integer talepId, EnumTabRandevuTuru tur,
+                             EnumTabTalepIslem action, String description) {
+        if (talepId == null) {
+            throw new IllegalArgumentException("Randevuya geliş işlemi için talep zorunludur.");
         }
-        validateOlcumDetaylari(olcum);
-
-        olcum.setTabTalep(talep);
-        olcum.setOlcumYapan(Util.getSyKullanici());
-        if (olcum.getOlcumTarihi() == null) {
-            olcum.setOlcumTarihi(LocalDateTime.now());
+        TabTalep talep = em.find(TabTalep.class, talepId);
+        if (talep == null) {
+            throw new IllegalArgumentException("Talep kaydı bulunamadı.");
         }
-
-        // Formda kullanılan detay nesneleri @ViewScoped bean'de yeniden kullanılır;
-        // bir önceki kayıttan ID almış olabilirler. Cascade PERSIST detached child
-        // hatası vermemesi için değerlerden daima yeni (transient) detaylar üret.
-        List<TabOlcumDetay> yeniDetaylar = new ArrayList<>();
-        for (TabOlcumDetay kaynak : olcum.getDetayList()) {
-            TabOlcumDetay detay = TabOlcumDetay.builder()
-                    .ayakTarafi(kaynak.getAyakTarafi())
-                    .ayakNumarasi(kaynak.getAyakNumarasi())
-                    .uzunluk(kaynak.getUzunluk())
-                    .genislik(kaynak.getGenislik())
-                    .topukGenisligi(kaynak.getTopukGenisligi())
-                    .kavisYuksekligi(kaynak.getKavisYuksekligi())
-                    .aciklama(kaynak.getAciklama())
-                    .build();
-            detay.setTabOlcum(olcum);
-            yeniDetaylar.add(detay);
-        }
-        olcum.setDetayList(yeniDetaylar);
-        em.persist(olcum);
-        em.flush();
-
-        doTransition(talep, action, olcum.getAciklama());
+        run(talep, action,
+                StringUtil.isBlank(description) ? action.getDisplayValue() : description,
+                () -> {
+                    TabRandevu randevu = randevuService.findByTalepAndTur(talep, tur).stream()
+                            .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
+                            .findFirst()
+                            .orElse(null);
+                    if (randevu == null) {
+                        throw new IllegalArgumentException("Gerçekleştirilecek planlı "
+                                + tur.getDisplayValue().toLowerCase() + " randevusu bulunamadı.");
+                    }
+                    randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
+                    randevu.setGerceklestiren(Util.getSyKullanici());
+                    em.merge(randevu);
+                    em.flush();
+                });
     }
 
     /**
@@ -213,30 +236,7 @@ public class TabTalepWorkflowService implements java.io.Serializable {
      */
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void applyAppointmentArrival(Integer talepId, String description) {
-        if (talepId == null) {
-            throw new IllegalArgumentException("Randevuya geliş işlemi için talep zorunludur.");
-        }
-        TabTalep talep = em.find(TabTalep.class, talepId);
-        if (talep == null) {
-            throw new IllegalArgumentException("Talep kaydı bulunamadı.");
-        }
-        EnumTabTalepIslem action = EnumTabTalepIslem.RANDEVUYA_GELDI;
-        checkPermission(action);
-        checkTransition(talep, action);
-
-        TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.OLCU).stream()
-                .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
-                .findFirst()
-                .orElse(null);
-        if (randevu == null) {
-            throw new IllegalArgumentException("Gerçekleştirilecek planlı ölçüm randevusu bulunamadı.");
-        }
-        randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
-        randevu.setGerceklestiren(Util.getSyKullanici());
-        em.merge(randevu);
-        em.flush();
-
-        doTransition(talep, action, StringUtil.isBlank(description) ? action.getDisplayValue() : description);
+        markArrival(talepId, EnumTabRandevuTuru.OLCU, EnumTabTalepIslem.RANDEVUYA_GELDI, description);
     }
 
     /**
@@ -245,30 +245,8 @@ public class TabTalepWorkflowService implements java.io.Serializable {
      */
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void applyDeliveryAppointmentArrival(Integer talepId, String description) {
-        if (talepId == null) {
-            throw new IllegalArgumentException("Teslimat randevusuna geliş işlemi için talep zorunludur.");
-        }
-        TabTalep talep = em.find(TabTalep.class, talepId);
-        if (talep == null) {
-            throw new IllegalArgumentException("Talep kaydı bulunamadı.");
-        }
-        EnumTabTalepIslem action = EnumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI;
-        checkPermission(action);
-        checkTransition(talep, action);
-
-        TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.TESLIMAT).stream()
-                .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
-                .findFirst()
-                .orElse(null);
-        if (randevu == null) {
-            throw new IllegalArgumentException("Gerçekleştirilecek planlı teslimat randevusu bulunamadı.");
-        }
-        randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
-        randevu.setGerceklestiren(Util.getSyKullanici());
-        em.merge(randevu);
-        em.flush();
-
-        doTransition(talep, action, StringUtil.isBlank(description) ? action.getDisplayValue() : description);
+        markArrival(talepId, EnumTabRandevuTuru.TESLIMAT,
+                EnumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI, description);
     }
 
     /**
@@ -291,27 +269,26 @@ public class TabTalepWorkflowService implements java.io.Serializable {
             throw new IllegalArgumentException("Üretim uygun bulunmadığında kapatma gerekçesi zorunludur.");
         }
 
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
+        run(talep, action,
+                StringUtil.isBlank(gerekce) ? action.getDisplayValue() : gerekce,
+                () -> {
+                    SyKullanici kullanici = Util.getSyKullanici();
+                    TabUretimKarar kararKaydi = TabUretimKarar.builder()
+                            .tabTalep(talep)
+                            .karar(karar)
+                            .kararTarihi(LocalDateTime.now())
+                            .karariVeren(kullanici)
+                            .kararGerekcesi(gerekce)
+                            .build();
+                    em.persist(kararKaydi);
+                    em.flush();
 
-        SyKullanici kullanici = Util.getSyKullanici();
-        TabUretimKarar kararKaydi = TabUretimKarar.builder()
-                .tabTalep(talep)
-                .karar(karar)
-                .kararTarihi(LocalDateTime.now())
-                .karariVeren(kullanici)
-                .kararGerekcesi(gerekce)
-                .build();
-        em.persist(kararKaydi);
-        em.flush();
-
-        if (karar == EnumEvetHayir.HAYIR) {
-            talep.setKapatmaNedeni(gerekce);
-            talep.setKapatmaTarihi(LocalDateTime.now());
-            talep.setKapatanSyKullanici(kullanici);
-        }
-        doTransition(talep, action, StringUtil.isBlank(gerekce) ? action.getDisplayValue() : gerekce);
+                    if (karar == EnumEvetHayir.HAYIR) {
+                        talep.setKapatmaNedeni(gerekce);
+                        talep.setKapatmaTarihi(LocalDateTime.now());
+                        talep.setKapatanSyKullanici(kullanici);
+                    }
+                });
     }
 
     /**
@@ -397,18 +374,14 @@ public class TabTalepWorkflowService implements java.io.Serializable {
                 ? EnumTabTalepIslem.UCRETLI_ODEME_ONAYLA
                 : EnumTabTalepIslem.UCRETSIZ_ONAYLA;
 
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
-        checkRequiredDocuments(talep, action, tur);
-
-        odeme.setOnayDurumu(EnumTabOnayDurumu.ONAYLANDI);
-        odeme.setOnaylayanSyKullanici(Util.getSyKullanici());
-        odeme.setOnayTarihi(LocalDateTime.now());
-        em.merge(odeme);
-        em.flush();
-
-        doTransition(talep, action, aciklama);
+        run(talep, action, aciklama, () -> {
+            checkRequiredDocuments(talep, action, tur);
+            odeme.setOnayDurumu(EnumTabOnayDurumu.ONAYLANDI);
+            odeme.setOnaylayanSyKullanici(Util.getSyKullanici());
+            odeme.setOnayTarihi(LocalDateTime.now());
+            em.merge(odeme);
+            em.flush();
+        });
     }
 
     /**
@@ -430,30 +403,27 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         }
 
         EnumTabTalepIslem action = EnumTabTalepIslem.URETIM_BASLAT;
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
-        checkDepoYetki(stDepo);
+        run(talep, action, aciklama, () -> {
+            checkDepoYetki(stDepo);
 
-        TabOdeme odeme = odemeService.findLatestByTalep(talep);
-        if (odeme == null || odeme.getOnayDurumu() != EnumTabOnayDurumu.ONAYLANDI) {
-            throw new IllegalArgumentException("Ödeme/ücretsiz işlem onaylanmadan üretime başlanamaz.");
-        }
+            TabOdeme odeme = odemeService.findLatestByTalep(talep);
+            if (odeme == null || odeme.getOnayDurumu() != EnumTabOnayDurumu.ONAYLANDI) {
+                throw new IllegalArgumentException("Ödeme/ücretsiz işlem onaylanmadan üretime başlanamaz.");
+            }
 
-        TabUretim uretim = TabUretim.builder()
-                .tabTalep(talep)
-                .asama(EnumTabUretimAsamasi.URETIMDE)
-                .baslangicTarihi(LocalDateTime.now())
-                .sorumluSyKullanici(sorumlu)
-                .stStok(stStok)
-                .stDepo(stDepo)
-                .miktar(miktar == null ? BigDecimal.ONE : miktar)
-                .aciklama(aciklama)
-                .build();
-        em.persist(uretim);
-        em.flush();
-
-        doTransition(talep, action, aciklama);
+            TabUretim uretim = TabUretim.builder()
+                    .tabTalep(talep)
+                    .asama(EnumTabUretimAsamasi.URETIMDE)
+                    .baslangicTarihi(LocalDateTime.now())
+                    .sorumluSyKullanici(sorumlu)
+                    .stStok(stStok)
+                    .stDepo(stDepo)
+                    .miktar(miktar == null ? BigDecimal.ONE : miktar)
+                    .aciklama(aciklama)
+                    .build();
+            em.persist(uretim);
+            em.flush();
+        });
     }
 
     /**
@@ -470,42 +440,35 @@ public class TabTalepWorkflowService implements java.io.Serializable {
             throw new IllegalArgumentException("Talep kaydı bulunamadı.");
         }
         EnumTabTalepIslem action = EnumTabTalepIslem.URETIM_TAMAMLA;
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
+        run(talep, action, aciklama, () -> {
+            TabUretim uretim = uretimService.findLatestByTalep(talep);
+            if (uretim.getStStok() == null || uretim.getStDepo() == null) {
+                throw new IllegalArgumentException("Üretim stok kartı/depo bilgisi eksik.");
+            }
 
-        TabUretim uretim = uretimService.findLatestByTalep(talep);
-        if (uretim == null || uretim.getAsama() != EnumTabUretimAsamasi.URETIMDE) {
-            throw new IllegalArgumentException("Devam eden üretim kaydı bulunamadı.");
-        }
-        if (uretim.getStStok() == null || uretim.getStDepo() == null) {
-            throw new IllegalArgumentException("Üretim stok kartı/depo bilgisi eksik.");
-        }
+            if (uretim.getUretimGirisHareket() == null) {
+                StStokHareket hareket = new StStokHareket();
+                hareket.setStStok(uretim.getStStok());
+                hareket.setStDepo(uretim.getStDepo());
+                hareket.setHareketTuru(EnumStHareketTuru.URETIM_GIRISI);
+                hareket.setYon(EnumGirisCikis.GIRIS);
+                hareket.setMiktar(uretim.getMiktar() == null ? BigDecimal.ONE : uretim.getMiktar());
+                hareket.setIslemTarihi(LocalDateTime.now());
+                hareket.setBelgeTuru("TABTALEP");
+                hareket.setBelgeNo(talep.getTalepNo());
+                hareket.setAciklama("Tabanlık üretim girişi - " + talep.getTalepNo()
+                        + (StringUtil.isBlank(aciklama) ? "" : " / " + aciklama));
+                StStokHareket kaydedilen = stStokHareketService.hareketEkle(hareket);
+                uretim.setUretimGirisHareket(kaydedilen);
+                em.merge(uretim);
+                em.flush();
+            }
 
-        if (uretim.getUretimGirisHareket() == null) {
-            StStokHareket hareket = new StStokHareket();
-            hareket.setStStok(uretim.getStStok());
-            hareket.setStDepo(uretim.getStDepo());
-            hareket.setHareketTuru(EnumStHareketTuru.URETIM_GIRISI);
-            hareket.setYon(EnumGirisCikis.GIRIS);
-            hareket.setMiktar(uretim.getMiktar() == null ? BigDecimal.ONE : uretim.getMiktar());
-            hareket.setIslemTarihi(LocalDateTime.now());
-            hareket.setBelgeTuru("TABTALEP");
-            hareket.setBelgeNo(talep.getTalepNo());
-            hareket.setAciklama("Tabanlık üretim girişi - " + talep.getTalepNo()
-                    + (StringUtil.isBlank(aciklama) ? "" : " / " + aciklama));
-            StStokHareket kaydedilen = stStokHareketService.hareketEkle(hareket);
-            uretim.setUretimGirisHareket(kaydedilen);
+            uretim.setAsama(EnumTabUretimAsamasi.URETIM_TAMAMLANDI);
+            uretim.setTamamlanmaTarihi(LocalDateTime.now());
             em.merge(uretim);
             em.flush();
-        }
-
-        uretim.setAsama(EnumTabUretimAsamasi.URETIM_TAMAMLANDI);
-        uretim.setTamamlanmaTarihi(LocalDateTime.now());
-        em.merge(uretim);
-        em.flush();
-
-        doTransition(talep, action, aciklama);
+        });
     }
 
     /**
@@ -522,59 +485,52 @@ public class TabTalepWorkflowService implements java.io.Serializable {
             throw new IllegalArgumentException("Talep kaydı bulunamadı.");
         }
         EnumTabTalepIslem action = EnumTabTalepIslem.TESLIM_ET;
-        checkPermission(action);
-        checkTransition(talep, action);
-        checkActionGuards(talep, action);
+        run(talep, action, aciklama, () -> {
+            if (!randevuService.existsAttended(talep, EnumTabRandevuTuru.TESLIMAT)) {
+                throw new IllegalArgumentException("Teslimat randevusu gerçekleşmeden teslimat yapılamaz.");
+            }
+            if (!belgeService.existsByType(talep, EnumTabBelgeTuru.TESLIMAT_FORMU)) {
+                throw new IllegalArgumentException("Teslimat öncesinde imzalı teslimat formu yüklenmelidir.");
+            }
+            TabUretim uretim = uretimService.findLatestByTalep(talep);
 
-        if (!randevuService.existsAttended(talep, EnumTabRandevuTuru.TESLIMAT)) {
-            throw new IllegalArgumentException("Teslimat randevusu gerçekleşmeden teslimat yapılamaz.");
-        }
-        if (!belgeService.existsByType(talep, EnumTabBelgeTuru.TESLIMAT_FORMU)) {
-            throw new IllegalArgumentException("Teslimat öncesinde imzalı teslimat formu yüklenmelidir.");
-        }
-        TabUretim uretim = uretimService.findLatestByTalep(talep);
-        if (uretim == null || uretim.getAsama() != EnumTabUretimAsamasi.URETIM_TAMAMLANDI) {
-            throw new IllegalArgumentException("Üretimi tamamlanmayan ürün teslim edilemez.");
-        }
+            if (!teslimatService.existsByTalep(talep)) {
+                TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.TESLIMAT).stream()
+                        .filter(r -> r.getDurum() == EnumTabRandevuDurumu.GERCEKLESTI)
+                        .findFirst()
+                        .orElse(null);
 
-        if (!teslimatService.existsByTalep(talep)) {
-            TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.TESLIMAT).stream()
-                    .filter(r -> r.getDurum() == EnumTabRandevuDurumu.GERCEKLESTI)
-                    .findFirst()
-                    .orElse(null);
+                EnumStHareketTuru hareketTuru = talep.getUcretTuru() == EnumTabUcretTuru.UCRETLI
+                        ? EnumStHareketTuru.SATIS
+                        : EnumStHareketTuru.URUN_CIKISI;
+                StStokHareket hareket = new StStokHareket();
+                hareket.setStStok(uretim.getStStok());
+                hareket.setStDepo(uretim.getStDepo());
+                hareket.setHareketTuru(hareketTuru);
+                hareket.setYon(EnumGirisCikis.CIKIS);
+                hareket.setMiktar(uretim.getMiktar() == null ? BigDecimal.ONE : uretim.getMiktar());
+                hareket.setIslemTarihi(LocalDateTime.now());
+                hareket.setBelgeTuru("TABTALEP");
+                hareket.setBelgeNo(talep.getTalepNo());
+                hareket.setAciklama("Tabanlık teslimatı - " + talep.getTalepNo()
+                        + (StringUtil.isBlank(aciklama) ? "" : " / " + aciklama));
+                StStokHareket kaydedilen = stStokHareketService.hareketEkle(hareket);
 
-            EnumStHareketTuru hareketTuru = talep.getUcretTuru() == EnumTabUcretTuru.UCRETLI
-                    ? EnumStHareketTuru.SATIS
-                    : EnumStHareketTuru.URUN_CIKISI;
-            StStokHareket hareket = new StStokHareket();
-            hareket.setStStok(uretim.getStStok());
-            hareket.setStDepo(uretim.getStDepo());
-            hareket.setHareketTuru(hareketTuru);
-            hareket.setYon(EnumGirisCikis.CIKIS);
-            hareket.setMiktar(uretim.getMiktar() == null ? BigDecimal.ONE : uretim.getMiktar());
-            hareket.setIslemTarihi(LocalDateTime.now());
-            hareket.setBelgeTuru("TABTALEP");
-            hareket.setBelgeNo(talep.getTalepNo());
-            hareket.setAciklama("Tabanlık teslimatı - " + talep.getTalepNo()
-                    + (StringUtil.isBlank(aciklama) ? "" : " / " + aciklama));
-            StStokHareket kaydedilen = stStokHareketService.hareketEkle(hareket);
-
-            String urunBilgileri = uretim.getStStok() == null ? "" : uretim.getStStok().getMalzemeKodu();
-            TabTeslimat teslimat = TabTeslimat.builder()
-                    .tabTalep(talep)
-                    .tabRandevu(randevu)
-                    .teslimatTarihi(LocalDateTime.now())
-                    .teslimEdenSyKullanici(Util.getSyKullanici())
-                    .urunBilgileri(urunBilgileri)
-                    .stStokHareket(kaydedilen)
-                    .stokHareketTuru(hareketTuru)
-                    .aciklama(aciklama)
-                    .build();
-            em.persist(teslimat);
-            em.flush();
-        }
-
-        doTransition(talep, action, aciklama);
+                String urunBilgileri = uretim.getStStok() == null ? "" : uretim.getStStok().getMalzemeKodu();
+                TabTeslimat teslimat = TabTeslimat.builder()
+                        .tabTalep(talep)
+                        .tabRandevu(randevu)
+                        .teslimatTarihi(LocalDateTime.now())
+                        .teslimEdenSyKullanici(Util.getSyKullanici())
+                        .urunBilgileri(urunBilgileri)
+                        .stStokHareket(kaydedilen)
+                        .stokHareketTuru(hareketTuru)
+                        .aciklama(aciklama)
+                        .build();
+                em.persist(teslimat);
+                em.flush();
+            }
+        });
     }
 
     /**
@@ -719,6 +675,21 @@ public class TabTalepWorkflowService implements java.io.Serializable {
                 throw new IllegalArgumentException("Ölçüm tamamlanmadan bu adıma geçilemez. Sağ ve sol ayak ölçüleri zorunludur.");
             }
         }
+    }
+
+    /**
+     * Tüm durum geçişlerinin ortak akışı: yetki → geçiş kuralı → iş kuralları →
+     * işleme özel guard/kayıtlar → durum değişimi + hareket kaydı.
+     */
+    private void run(TabTalep talep, EnumTabTalepIslem action,
+                     String description, Runnable beforeTransition) {
+        checkPermission(action);
+        checkTransition(talep, action);
+        checkActionGuards(talep, action);
+        if (beforeTransition != null) {
+            beforeTransition.run();
+        }
+        doTransition(talep, action, description);
     }
 
     private void doTransition(TabTalep talep, EnumTabTalepIslem action, String description) {

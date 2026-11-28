@@ -289,15 +289,8 @@ public class TabRandevuController extends AbstractController<TabRandevu> {
      * değiştirdiğinde açık detay dialogunu anında tazeler; kapatıp açmaya gerek kalmaz.
      */
     private void refreshTalepDetail(TabRandevu randevu) {
-        if (randevu == null || randevu.getTabTalep() == null || tabTalepController.getSelected() == null) {
-            return;
-        }
-        if (java.util.Objects.equals(randevu.getTabTalep().getId(), tabTalepController.getSelected().getId())) {
-            tabTalepController.readInfo();
-            // Durum değiştiğinde detay dialogundaki "Sıradaki İşlem" kartı anında yenilenmeli.
-            if (jakarta.faces.context.FacesContext.getCurrentInstance().getPartialViewContext().isAjaxRequest()) {
-                PrimeFaces.current().ajax().update(":TabTalepViewForm");
-            }
+        if (randevu != null) {
+            tabTalepController.refreshIfSelected(randevu.getTabTalep());
         }
     }
 

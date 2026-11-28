@@ -7,10 +7,8 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.event.SelectEvent;
-import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabAyakTarafi;
@@ -26,8 +24,6 @@ import tr.bel.gaziantep.bysweb.moduls.tabanlik.service.TabOlcumService;
 import tr.bel.gaziantep.bysweb.moduls.tabanlik.service.TabRandevuService;
 import tr.bel.gaziantep.bysweb.moduls.tabanlik.service.TabTalepWorkflowService;
 
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -151,16 +147,7 @@ public class TabOlcumController extends AbstractController<TabOlcum> {
     }
 
     private void refreshTalepDetail() {
-        if (tabTalepController.getSelected() == null || seciliTalep == null
-                || !java.util.Objects.equals(tabTalepController.getSelected().getId(), seciliTalep.getId())) {
-            return;
-        }
-        tabTalepController.readInfo();
-        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
-        if (context.getPartialViewContext().isAjaxRequest()
-                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
-            PrimeFaces.current().ajax().update(":TabTalepViewForm");
-        }
+        tabTalepController.refreshIfSelected(seciliTalep);
     }
 
     /**
@@ -235,22 +222,7 @@ public class TabOlcumController extends AbstractController<TabOlcum> {
     }
 
     public void selectForDownload(TabBelge belge) {
-        if (belge == null || belge.getDosyaYolu() == null) {
-            download = null;
-            return;
-        }
-        download = DefaultStreamedContent.builder()
-                .name(belge.getDosyaAdi())
-                .contentType(belge.getMimeTuru() == null ? "application/octet-stream" : belge.getMimeTuru())
-                .stream(() -> {
-                    try {
-                        return new FileInputStream(belge.getDosyaYolu());
-                    } catch (IOException ex) {
-                        log.error("Belge okunamadı: " + belge.getDosyaYolu(), ex);
-                        return null;
-                    }
-                })
-                .build();
+        download = belgeService.getStreamedContent(belge);
     }
 
     /**

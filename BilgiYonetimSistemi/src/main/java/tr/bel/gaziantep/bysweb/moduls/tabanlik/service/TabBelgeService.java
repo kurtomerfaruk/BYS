@@ -3,6 +3,9 @@ package tr.bel.gaziantep.bysweb.moduls.tabanlik.service;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import lombok.extern.slf4j.Slf4j;
+import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
 import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabBelgeTuru;
 import tr.bel.gaziantep.bysweb.core.service.AbstractService;
@@ -25,6 +28,7 @@ import java.util.regex.Pattern;
  * @since 27.11.2026 14:34
  */
 @Stateless
+@Slf4j
 public class TabBelgeService extends AbstractService<TabBelge> {
 
     @Serial
@@ -141,6 +145,28 @@ public class TabBelgeService extends AbstractService<TabBelge> {
         create(belge);
         flush();
         return belge;
+    }
+
+    /**
+     * Belge indirme akışı tek yerde üretilir; ölçüm/ödeme/teslimat controller'ları
+     * aynı StreamedContent kodu tekrarlamaz.
+     */
+    public StreamedContent getStreamedContent(TabBelge belge) {
+        if (belge == null || belge.getDosyaYolu() == null) {
+            return null;
+        }
+        return DefaultStreamedContent.builder()
+                .name(belge.getDosyaAdi())
+                .contentType(belge.getMimeTuru() == null ? "application/octet-stream" : belge.getMimeTuru())
+                .stream(() -> {
+                    try {
+                        return new FileInputStream(belge.getDosyaYolu());
+                    } catch (IOException ex) {
+                        log.error("Belge okunamadı: " + belge.getDosyaYolu(), ex);
+                        return null;
+                    }
+                })
+                .build();
     }
 }
 

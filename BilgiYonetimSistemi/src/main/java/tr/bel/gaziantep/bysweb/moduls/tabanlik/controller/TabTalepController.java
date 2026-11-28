@@ -263,6 +263,23 @@ public class TabTalepController extends AbstractController<TabTalep> {
     }
 
     /**
+     * Diğer aşama ekranlarından bir işlem yapıldığında açık talep detayını tazeler.
+     * Tek noktada toplandığı için her controller'a aynı kodu yazmaya gerek yok.
+     */
+    public void refreshIfSelected(TabTalep degisenTalep) {
+        if (getSelected() == null || degisenTalep == null
+                || !java.util.Objects.equals(getSelected().getId(), degisenTalep.getId())) {
+            return;
+        }
+        readInfo();
+        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
+        if (context.getPartialViewContext().isAjaxRequest()
+                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
+            PrimeFaces.current().ajax().update(":TabTalepViewForm");
+        }
+    }
+
+    /**
      * Merkezi workflow üzerinden durum geçişi uygular.
      */
     public void applyTransition(EnumTabTalepIslem action) {
