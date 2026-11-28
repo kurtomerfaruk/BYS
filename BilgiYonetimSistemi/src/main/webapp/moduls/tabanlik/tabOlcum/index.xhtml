@@ -32,6 +32,11 @@
                 <h:outputText id="olcumuYapan" value="#{tabOlcumController.olcumuYapan}"/>
 
                 <f:facet name="footer">
+                    <p:commandButton value="#{messages.buttonRandevuyaGeldi}" icon="pi pi-check-circle"
+                                     styleClass="ui-button-info"
+                                     actionListener="#{tabOlcumController.completeAppointment}"
+                                     process="@this" update="@form,:growl"
+                                     rendered="#{syKullaniciController.hasPermission('tabtalep:guncelle')}"/>
                     <p:commandButton value="#{messages.buttonOlcumGir}" icon="pi pi-ruler" styleClass="ui-button-primary"
                                      actionListener="#{tabOlcumController.saveMeasurement}"
                                      process="@form" update="@form,:growl"
@@ -43,6 +48,30 @@
                                      rendered="#{syKullaniciController.hasPermission('tabtalep:guncelle')}"/>
                 </f:facet>
             </p:panelGrid>
+        </p:panel>
+
+        <p:panel header="#{messages.randevuListesi}" styleClass="w-100 mb-3">
+            <p:dataTable value="#{tabOlcumController.randevular}" var="r" rows="5"
+                         emptyMessage="#{messages.kayitBulunamadi}" styleClass="w-100">
+                <p:column headerText="#{messages.randevuTuruLabel}">
+                    <h:outputText value="#{r.randevuTuru.displayValue}"/>
+                </p:column>
+                <p:column headerText="#{messages.randevuTarihiLabel}">
+                    <h:outputText value="#{r.randevuTarihi}">
+                        <f:convertDateTime pattern="#{messages.tarihSaatKisaFormat}" type="localDateTime"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{messages.durumLabel}">
+                    <h:outputText value="#{r.durum.displayValue}"/>
+                </p:column>
+                <p:column headerText="#{messages.islemText}" style="width:130px">
+                    <p:commandButton value="#{messages.buttonRandevuyaGeldi}" icon="pi pi-check"
+                                     styleClass="ui-button-success"
+                                     actionListener="#{tabOlcumController.completeRandevu(r)}"
+                                     process="@this" update="@form,:growl"
+                                     rendered="#{syKullaniciController.hasPermission('tabtalep:guncelle')}"/>
+                </p:column>
+            </p:dataTable>
         </p:panel>
 
         <div class="row">

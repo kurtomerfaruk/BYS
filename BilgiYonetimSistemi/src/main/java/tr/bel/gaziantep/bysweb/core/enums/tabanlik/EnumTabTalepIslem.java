@@ -16,7 +16,9 @@ public enum EnumTabTalepIslem implements BaseEnum {
 
     RANDEVU_VER("Ölçüm Randevusu Ver", EnumTabTalepDurumu.YENI,
             EnumTabTalepDurumu.RANDEVU_BEKLIYOR, "tabtalep:guncelle", "pi pi-calendar-plus"),
-    OLCUM_GIR("Ölçüm Gir", EnumTabTalepDurumu.RANDEVU_BEKLIYOR,
+    RANDEVUYA_GELDI("Randevuya Geldi", EnumTabTalepDurumu.RANDEVU_BEKLIYOR,
+            EnumTabTalepDurumu.OLCUM_BEKLIYOR, "tabtalep:guncelle", "pi pi-check-circle"),
+    OLCUM_GIR("Ölçüm Gir", EnumTabTalepDurumu.OLCUM_BEKLIYOR,
             EnumTabTalepDurumu.OLCUM_BEKLIYOR, "tabtalep:guncelle", "pi pi-ruler"),
     OLCUM_TAMAMLA("Ölçümü Tamamla", EnumTabTalepDurumu.OLCUM_BEKLIYOR,
             EnumTabTalepDurumu.URETIM_KARARI_BEKLIYOR, "tabtalep:guncelle", "pi pi-check-circle"),
@@ -34,6 +36,8 @@ public enum EnumTabTalepIslem implements BaseEnum {
             EnumTabTalepDurumu.TESLIMAT_RANDEVUSU_BEKLIYOR, "tabtalep:guncelle", "pi pi-check-square"),
     TESLIMAT_RANDEVUSU_VER("Teslimat Randevusu Ver", EnumTabTalepDurumu.TESLIMAT_RANDEVUSU_BEKLIYOR,
             EnumTabTalepDurumu.TESLIMAT_BEKLIYOR, "tabtalep:guncelle", "pi pi-calendar-plus"),
+    TESLIMAT_RANDEVUSUNA_GELDI("Teslimat Randevusuna Geldi", EnumTabTalepDurumu.TESLIMAT_BEKLIYOR,
+            EnumTabTalepDurumu.TESLIMAT_BEKLIYOR, "tabtalep:guncelle", "pi pi-check-circle"),
     TESLIM_ET("Teslim Et", EnumTabTalepDurumu.TESLIMAT_BEKLIYOR,
             EnumTabTalepDurumu.TAMAMLANDI, "tabtalep:guncelle", "pi pi-check");
 

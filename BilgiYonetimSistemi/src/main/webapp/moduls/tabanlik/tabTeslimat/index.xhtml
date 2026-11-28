@@ -41,7 +41,7 @@
                                      actionListener="#{tabTeslimatController.scheduleAppointment}"
                                      process="@form" update="@form,:growl"
                                      rendered="#{syKullaniciController.hasPermission('tabtalep:guncelle')}"/>
-                    <p:commandButton value="#{messages.randevuTamamla}" icon="pi pi-check-circle"
+                    <p:commandButton value="#{messages.randevuyaGeldi}" icon="pi pi-check-circle"
                                      styleClass="ui-button-info"
                                      actionListener="#{tabTeslimatController.completeAppointment}"
                                      process="@this" update="@form,:growl"
@@ -91,6 +91,12 @@
                 </p:column>
                 <p:column headerText="#{messages.durumLabel}">
                     <h:outputText value="#{r.durum.displayValue}"/>
+                </p:column>
+                <p:column headerText="#{messages.islem}" style="width:150px">
+                    <p:commandButton value="#{messages.randevuyaGeldi}" icon="pi pi-check"
+                                     styleClass="ui-button-success"
+                                     actionListener="#{tabTeslimatController.completeRandevu(r)}"
+                                     process="@this" update="@form,:growl"/>
                 </p:column>
             </p:dataTable>
         </p:panel>

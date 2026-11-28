@@ -24,6 +24,8 @@ import tr.bel.gaziantep.bysweb.moduls.tabanlik.entity.*;
 import java.io.Serial;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -173,20 +175,100 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         if (!randevuService.existsAttended(talep, EnumTabRandevuTuru.OLCU)) {
             throw new IllegalArgumentException("Ölçüm randevusu gerçekleşmeden ölçüm girilemez.");
         }
-        if (olcum.getDetayList() == null || olcum.getDetayList().size() < 2) {
-            throw new IllegalArgumentException("Sağ ve sol ayak ölçüleri girilmelidir.");
-        }
+        validateOlcumDetaylari(olcum);
 
         olcum.setTabTalep(talep);
         olcum.setOlcumYapan(Util.getSyKullanici());
         if (olcum.getOlcumTarihi() == null) {
             olcum.setOlcumTarihi(LocalDateTime.now());
         }
-        olcum.getDetayList().forEach(detay -> detay.setTabOlcum(olcum));
+
+        // Formda kullanılan detay nesneleri @ViewScoped bean'de yeniden kullanılır;
+        // bir önceki kayıttan ID almış olabilirler. Cascade PERSIST detached child
+        // hatası vermemesi için değerlerden daima yeni (transient) detaylar üret.
+        List<TabOlcumDetay> yeniDetaylar = new ArrayList<>();
+        for (TabOlcumDetay kaynak : olcum.getDetayList()) {
+            TabOlcumDetay detay = TabOlcumDetay.builder()
+                    .ayakTarafi(kaynak.getAyakTarafi())
+                    .ayakNumarasi(kaynak.getAyakNumarasi())
+                    .uzunluk(kaynak.getUzunluk())
+                    .genislik(kaynak.getGenislik())
+                    .topukGenisligi(kaynak.getTopukGenisligi())
+                    .kavisYuksekligi(kaynak.getKavisYuksekligi())
+                    .aciklama(kaynak.getAciklama())
+                    .build();
+            detay.setTabOlcum(olcum);
+            yeniDetaylar.add(detay);
+        }
+        olcum.setDetayList(yeniDetaylar);
         em.persist(olcum);
         em.flush();
 
         doTransition(talep, action, olcum.getAciklama());
+    }
+
+    /**
+     * Randevuya gelindi: ilgili ölçüm randevusunu GERCEKLESTI yapar ve talebi
+     * OLCUM_BEKLIYOR (Ölçüm Gir) adımına geçirir. Randevu ekranına gitmeye gerek yok.
+     */
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public void applyAppointmentArrival(Integer talepId, String description) {
+        if (talepId == null) {
+            throw new IllegalArgumentException("Randevuya geliş işlemi için talep zorunludur.");
+        }
+        TabTalep talep = em.find(TabTalep.class, talepId);
+        if (talep == null) {
+            throw new IllegalArgumentException("Talep kaydı bulunamadı.");
+        }
+        EnumTabTalepIslem action = EnumTabTalepIslem.RANDEVUYA_GELDI;
+        checkPermission(action);
+        checkTransition(talep, action);
+
+        TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.OLCU).stream()
+                .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
+                .findFirst()
+                .orElse(null);
+        if (randevu == null) {
+            throw new IllegalArgumentException("Gerçekleştirilecek planlı ölçüm randevusu bulunamadı.");
+        }
+        randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
+        randevu.setGerceklestiren(Util.getSyKullanici());
+        em.merge(randevu);
+        em.flush();
+
+        doTransition(talep, action, StringUtil.isBlank(description) ? action.getDisplayValue() : description);
+    }
+
+    /**
+     * Teslimat randevusuna gelindi: ilgili randevuyu GERCEKLESTI yapar ve
+     * Teslim Et adımını açar (durum TESLIMAT_BEKLIYOR kalır, hareket kaydı yazılır).
+     */
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public void applyDeliveryAppointmentArrival(Integer talepId, String description) {
+        if (talepId == null) {
+            throw new IllegalArgumentException("Teslimat randevusuna geliş işlemi için talep zorunludur.");
+        }
+        TabTalep talep = em.find(TabTalep.class, talepId);
+        if (talep == null) {
+            throw new IllegalArgumentException("Talep kaydı bulunamadı.");
+        }
+        EnumTabTalepIslem action = EnumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI;
+        checkPermission(action);
+        checkTransition(talep, action);
+
+        TabRandevu randevu = randevuService.findByTalepAndTur(talep, EnumTabRandevuTuru.TESLIMAT).stream()
+                .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
+                .findFirst()
+                .orElse(null);
+        if (randevu == null) {
+            throw new IllegalArgumentException("Gerçekleştirilecek planlı teslimat randevusu bulunamadı.");
+        }
+        randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
+        randevu.setGerceklestiren(Util.getSyKullanici());
+        em.merge(randevu);
+        em.flush();
+
+        doTransition(talep, action, StringUtil.isBlank(description) ? action.getDisplayValue() : description);
     }
 
     /**
@@ -562,6 +644,33 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         }
     }
 
+    /**
+     * Sağ ve sol ayak ölçülerinin gerçekten girildiğini doğrular.
+     * Boş formla ölçüm kaydı oluşturulamaz.
+     */
+    private void validateOlcumDetaylari(TabOlcum olcum) {
+        if (olcum.getDetayList() == null || olcum.getDetayList().size() < 2) {
+            throw new IllegalArgumentException("Sağ ve sol ayak ölçüleri girilmelidir.");
+        }
+        boolean sag = false;
+        boolean sol = false;
+        for (TabOlcumDetay detay : olcum.getDetayList()) {
+            if (detay.getAyakTarafi() == EnumTabAyakTarafi.SAG) {
+                sag = true;
+            } else if (detay.getAyakTarafi() == EnumTabAyakTarafi.SOL) {
+                sol = true;
+            }
+            String taraf = detay.getAyakTarafi() == EnumTabAyakTarafi.SOL ? "Sol" : "Sağ";
+            if (detay.getAyakNumarasi() == null || detay.getAyakNumarasi().compareTo(BigDecimal.ZERO) <= 0
+                    || detay.getUzunluk() == null || detay.getUzunluk().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException(taraf + " ayak numarası ve uzunluğu zorunludur.");
+            }
+        }
+        if (!sag || !sol) {
+            throw new IllegalArgumentException("Sağ ve sol ayak ölçüleri birlikte girilmelidir.");
+        }
+    }
+
     private void checkDepoYetki(StDepo depo) {
         SyKullanici kullanici = Util.getSyKullanici();
         if (kullanici == null || stDepoYetkiService.isSistemYoneticisi(kullanici)) {
@@ -625,4 +734,3 @@ public class TabTalepWorkflowService implements java.io.Serializable {
         em.flush();
     }
 }
-

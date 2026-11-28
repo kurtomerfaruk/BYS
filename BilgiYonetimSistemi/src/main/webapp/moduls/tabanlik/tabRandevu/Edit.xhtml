@@ -44,7 +44,7 @@
                     <p:inputTextarea id="iptalNedeni" rows="2" value="#{tabRandevuController.iptalNedeni}" autoResize="false" styleClass="w-100"/>
 
                     <p:outputLabel value="#{messages.aciklamaLabel}" for="@next"/>
-                    <p:inputTextarea rows="2" value="#{tabRandevuController.selected.aciklama}"/>
+                    <p:inputTextarea rows="2" value="#{tabRandevuController.selected.aciklama}" styleClass="w-100" autoResize="false"/>
 
                     <f:facet name="footer">
                         <div class="float-end">
@@ -57,17 +57,20 @@
                                              styleClass="ui-button-info"
                                              actionListener="#{tabRandevuController.completeSelected}"
                                              update=":growl,display,:TabRandevuListForm:schedule"
-                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"/>
+                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                             rendered="#{tabRandevuController.selected.durum eq 'PLANLANDI'}"/>
                             <p:commandButton value="#{messages.buttonErtelendi}" icon="pi pi-clock"
                                              styleClass="ui-button-warning"
                                              actionListener="#{tabRandevuController.postponeSelected}"
                                              update=":growl,display,:TabRandevuListForm:schedule"
-                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"/>
+                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                             rendered="#{tabRandevuController.selected.durum eq 'PLANLANDI'}"/>
                             <p:commandButton value="#{messages.buttonIptalEt}" icon="pi pi-times"
                                              styleClass="ui-button-danger"
                                              actionListener="#{tabRandevuController.cancelSelected}"
                                              update=":growl,display,:TabRandevuListForm:schedule"
-                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"/>
+                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                             rendered="#{tabRandevuController.selected.durum eq 'PLANLANDI'}"/>
                             <p:commandButton value="#{messages.buttonKapat}" icon="pi pi-ban" immediate="true"
                                              onclick="PF('TabRandevuEditDialog').hide()">
                                 <p:resetInput target="@form"/>

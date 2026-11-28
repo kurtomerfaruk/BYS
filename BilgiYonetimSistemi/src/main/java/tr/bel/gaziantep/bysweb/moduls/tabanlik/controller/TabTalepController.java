@@ -99,9 +99,11 @@ public class TabTalepController extends AbstractController<TabTalep> {
     @Setter
     private LocalDateTime olcumTarihi = LocalDateTime.now();
     @Getter
-    private final TabOlcumDetay sagDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SAG).build();
+    @Setter
+    private TabOlcumDetay sagDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SAG).build();
     @Getter
-    private final TabOlcumDetay solDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SOL).build();
+    @Setter
+    private TabOlcumDetay solDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SOL).build();
     @Getter
     @Setter
     private EnumEvetHayir karar;
@@ -326,6 +328,21 @@ public class TabTalepController extends AbstractController<TabTalep> {
         if (availableActions.isEmpty()) {
             return null;
         }
+        if (durum == EnumTabTalepDurumu.OLCUM_BEKLIYOR
+                && availableActions.contains(EnumTabTalepIslem.OLCUM_TAMAMLA)
+                && olcumService.existsByTalep(this.getSelected())) {
+            // Ölçüm kaydı girildiyse sıradaki adım ölçümü tamamlamaktır.
+            return EnumTabTalepIslem.OLCUM_TAMAMLA;
+        }
+        if (durum == EnumTabTalepDurumu.TESLIMAT_BEKLIYOR) {
+            boolean randevuyaGelindi = randevuService.existsAttended(this.getSelected(), EnumTabRandevuTuru.TESLIMAT);
+            if (!randevuyaGelindi && availableActions.contains(EnumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI)) {
+                return EnumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI;
+            }
+            if (randevuyaGelindi && availableActions.contains(EnumTabTalepIslem.TESLIM_ET)) {
+                return EnumTabTalepIslem.TESLIM_ET;
+            }
+        }
         if (durum == EnumTabTalepDurumu.UCRET_BEKLIYOR) {
             boolean ucretsiz = this.getSelected().getUcretTuru() == EnumTabUcretTuru.UCRETSIZ;
             EnumTabTalepIslem beklenen = ucretsiz
@@ -393,6 +410,8 @@ public class TabTalepController extends AbstractController<TabTalep> {
 
     private void resetActionFields() {
         transitionDescription = null;
+        sagDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SAG).build();
+        solDetay = TabOlcumDetay.builder().ayakTarafi(EnumTabAyakTarafi.SOL).build();
         karar = null;
         ucretTuru = null;
         tutar = null;
@@ -432,6 +451,14 @@ public class TabTalepController extends AbstractController<TabTalep> {
     }
 
     /**
+     * Teslim Et adımında imzalı teslimat formunu doğrudan yükler.
+     */
+    public void uploadTeslimatFormu(FileUploadEvent event) {
+        belgeTuru = EnumTabBelgeTuru.TESLIMAT_FORMU;
+        uploadBelge(event);
+    }
+
+    /**
      * Talep detay ekranından belge yükler (tür ve boyut kontrolü serviste yapılır).
      */
     public void uploadBelge(FileUploadEvent event) {
@@ -466,6 +493,7 @@ public class TabTalepController extends AbstractController<TabTalep> {
     private void executeAction(EnumTabTalepIslem action, Integer talepId, String note) {
         switch (action) {
             case RANDEVU_VER -> throw new IllegalArgumentException("Ölçüm randevusu randevu ekranından verilmelidir.");
+            case RANDEVUYA_GELDI -> workflowService.applyAppointmentArrival(talepId, note);
             case OLCUM_GIR -> {
                 TabOlcum olcum = TabOlcum.builder()
                         .tabTalep(this.getSelected())
@@ -489,6 +517,7 @@ public class TabTalepController extends AbstractController<TabTalep> {
                     miktar, note);
             case URETIM_TAMAMLA -> workflowService.completeProduction(talepId, note);
             case TESLIMAT_RANDEVUSU_VER -> throw new IllegalArgumentException("Teslimat randevusu randevu ekranından verilmelidir.");
+            case TESLIMAT_RANDEVUSUNA_GELDI -> workflowService.applyDeliveryAppointmentArrival(talepId, note);
             case TESLIM_ET -> workflowService.applyDelivery(talepId, note);
             default -> workflowService.applyTransition(talepId, action, note);
         }

@@ -7,6 +7,7 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultStreamedContent;
@@ -56,6 +57,8 @@ public class TabOdemeController extends AbstractController<TabOdeme> {
     private TabBelgeZorunlulukService zorunlulukService;
     @Inject
     private TabTalepWorkflowService workflowService;
+    @Inject
+    private TabTalepController tabTalepController;
 
     @Getter
     @Setter
@@ -125,6 +128,7 @@ public class TabOdemeController extends AbstractController<TabOdeme> {
                     odemeYontemi, dekontNo, ucretsizGerekce, aciklama);
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -153,6 +157,7 @@ public class TabOdemeController extends AbstractController<TabOdeme> {
             workflowService.approveCharge(bekleyen.getId(), aciklama);
             FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -171,6 +176,7 @@ public class TabOdemeController extends AbstractController<TabOdeme> {
             belgeAciklama = null;
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (IllegalArgumentException ex) {
             FacesUtil.addErrorMessage(ex.getMessage());
         } catch (Exception ex) {
@@ -214,5 +220,18 @@ public class TabOdemeController extends AbstractController<TabOdeme> {
     private void refreshLists() {
         odemeler = seciliTalep == null ? Collections.emptyList() : service.findByTalep(seciliTalep);
         belgeler = seciliTalep == null ? Collections.emptyList() : belgeService.findByTalep(seciliTalep);
+    }
+
+    private void refreshTalepDetail() {
+        if (tabTalepController.getSelected() == null || seciliTalep == null
+                || !java.util.Objects.equals(tabTalepController.getSelected().getId(), seciliTalep.getId())) {
+            return;
+        }
+        tabTalepController.readInfo();
+        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
+        if (context.getPartialViewContext().isAjaxRequest()
+                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
+            PrimeFaces.current().ajax().update(":TabTalepViewForm");
+        }
     }
 }

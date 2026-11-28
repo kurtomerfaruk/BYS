@@ -140,6 +140,19 @@ public class TabRandevuService extends AbstractService<TabRandevu> {
         addHistory(randevu, "APPOINTMENT_COMPLETE", "Randevu gerçekleşti.");
     }
 
+//    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+//    public void complete(TabTalep tabTalep) {
+//        TabRandevu randevu = findByTalepAndTur(tabTalep,EnumTabRandevuTuru.OLCU).stream().findFirst().orElse(null);
+//        if (randevu == null) {
+//            throw new IllegalArgumentException("Randevu kaydı bulunamadı.");
+//        }
+//        randevu.setDurum(EnumTabRandevuDurumu.GERCEKLESTI);
+//        randevu.setGerceklestiren(Util.getSyKullanici());
+//        edit(randevu);
+//        flush();
+//        addHistory(randevu, "APPOINTMENT_COMPLETE", "Randevu gerçekleşti.");
+//    }
+
     private void addHistory(TabRandevu randevu, String islem, String aciklama) {
         if (randevu != null && randevu.getTabTalep() != null) {
             hareketService.add(randevu.getTabTalep(), null, randevu.getTabTalep().getDurum(), islem, aciklama);

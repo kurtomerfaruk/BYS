@@ -7,11 +7,11 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabBelgeTuru;
-import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabRandevuDurumu;
 import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabRandevuTuru;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
@@ -52,6 +52,8 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
     private TabBelgeService belgeService;
     @Inject
     private TabTalepWorkflowService workflowService;
+    @Inject
+    private TabTalepController tabTalepController;
 
     @Getter
     @Setter
@@ -99,6 +101,7 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
                     randevuTarihi, aciklama);
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -107,27 +110,33 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
         }
     }
 
+    /**
+     * TESLIMAT_RANDEVUSUNA_GELDI işlemi: randevuyu gerçekleştirir, Teslim Et adımını açar.
+     */
     public void completeAppointment() {
-        if (seciliTalep == null) {
-            return;
-        }
-        TabRandevu randevu = teslimatRandevulari.stream()
-                .filter(r -> r.getDurum() == EnumTabRandevuDurumu.PLANLANDI)
-                .findFirst()
-                .orElse(null);
-        if (randevu == null) {
-            FacesUtil.addErrorMessage("Gerçekleştirilecek planlı teslimat randevusu bulunamadı.");
+        if (seciliTalep == null || seciliTalep.getId() == null) {
+            FacesUtil.addErrorMessage("Teslimat randevusu için talep seçilmelidir.");
             return;
         }
         try {
-            randevuService.complete(randevu.getId());
+            workflowService.applyDeliveryAppointmentArrival(seciliTalep.getId(), "Teslimat randevusuna geldi.");
             FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
         } catch (IllegalArgumentException ex) {
             FacesUtil.addErrorMessage(ex.getMessage());
+        }
+    }
+
+    /**
+     * Tablodaki satırdan da aynı işlemi uygular.
+     */
+    public void completeRandevu(TabRandevu randevu) {
+        if (randevu != null) {
+            completeAppointment();
         }
     }
 
@@ -141,6 +150,7 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
             belgeAciklama = null;
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (IllegalArgumentException ex) {
             FacesUtil.addErrorMessage(ex.getMessage());
         } catch (Exception ex) {
@@ -158,6 +168,7 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
             workflowService.applyDelivery(seciliTalep.getId(), aciklama);
             FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             refreshLists();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -176,5 +187,18 @@ public class TabTeslimatController extends AbstractController<TabTeslimat> {
         teslimatlar = service.findByTalep(seciliTalep);
         belgeler = belgeService.findByTalep(seciliTalep);
         teslimatRandevulari = randevuService.findByTalepAndTur(seciliTalep, EnumTabRandevuTuru.TESLIMAT);
+    }
+
+    private void refreshTalepDetail() {
+        if (tabTalepController.getSelected() == null || seciliTalep == null
+                || !java.util.Objects.equals(tabTalepController.getSelected().getId(), seciliTalep.getId())) {
+            return;
+        }
+        tabTalepController.readInfo();
+        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
+        if (context.getPartialViewContext().isAjaxRequest()
+                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
+            PrimeFaces.current().ajax().update(":TabTalepViewForm");
+        }
     }
 }

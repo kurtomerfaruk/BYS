@@ -159,16 +159,46 @@
 
                         <!-- Ölçüm -->
                         <h:panelGroup rendered="#{tabTalepController.primaryAction == enumTabTalepIslem.OLCUM_GIR}">
-                            <table style="width:100%;margin-top:10px;font-size:13px;">
+                            <table class="otd-table" style="width:100%;margin-top:10px;font-size:13px;">
                                 <tr>
                                     <td style="padding:4px 4px 4px 0;width:90px;"><h:outputText value="#{messages.sagAyakText}"/></td>
-                                    <td style="padding:4px 4px;"><p:inputText value="#{tabTalepController.sagDetay.ayakNumarasi}" style="width:100%"/>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.sagDetay.ayakNumarasi}" placeholder="#{messages.ayakNumarasiText}"/>
                                     </td>
-                                    <td style="padding:4px 4px;"><p:inputText value="#{tabTalepController.sagDetay.uzunluk}" style="width:100%"/></td>
-                                    <td style="padding:4px 4px 4px 16px;width:90px;"><h:outputText value="#{messages.solAyakText}"/></td>
-                                    <td style="padding:4px 4px;"><p:inputText value="#{tabTalepController.solDetay.ayakNumarasi}" style="width:100%"/>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.sagDetay.uzunluk}" placeholder="#{messages.uzunlukText}"/>
                                     </td>
-                                    <td style="padding:4px 4px;"><p:inputText value="#{tabTalepController.solDetay.uzunluk}" style="width:100%"/></td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.sagDetay.genislik}" placeholder="#{messages.genislikText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.sagDetay.topukGenisligi}"
+                                                     placeholder="#{messages.topukGenisligiText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.sagDetay.kavisYuksekligi}"
+                                                     placeholder="#{messages.kavisYuksekligiText}"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:4px 4px 4px 0;width:90px;"><h:outputText value="#{messages.solAyakText}"/></td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.solDetay.ayakNumarasi}" placeholder="#{messages.ayakNumarasiText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.solDetay.uzunluk}" placeholder="#{messages.uzunlukText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.solDetay.genislik}" placeholder="#{messages.genislikText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.solDetay.topukGenisligi}"
+                                                     placeholder="#{messages.topukGenisligiText}"/>
+                                    </td>
+                                    <td>
+                                        <p:inputText value="#{tabTalepController.solDetay.kavisYuksekligi}"
+                                                     placeholder="#{messages.kavisYuksekligiText}"/>
+                                    </td>
                                 </tr>
                             </table>
                         </h:panelGroup>
@@ -189,14 +219,16 @@
                                         </p:selectOneMenu>
                                     </td>
                                     <td style="padding:4px 8px 4px 16px;width:100px;">
-                                        <h:outputText value="#{messages.stokKartiLabel}"/>
+                                        <h:outputText value="#{messages.stokLabel}"/>
                                     </td>
                                     <td style="padding:4px 0;">
-                                        <p:selectOneMenu value="#{tabTalepController.stStok}" filter="true"
-                                                         style="width:100%;" converter="omnifaces.SelectItemsConverter">
+                                        <p:selectOneMenu value="#{tabTalepController.stStok}" filter="true" filterMatchMode="contains"
+                                                         converter="omnifaces.SelectItemsConverter">
                                             <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
                                             <f:selectItems value="#{stStokController.items}" var="s"
                                                            itemLabel="#{s.malzemeKodu}" itemValue="#{s}"/>
+
+
                                         </p:selectOneMenu>
                                     </td>
                                     <td style="padding:4px 8px 4px 16px;width:80px;">
@@ -216,6 +248,20 @@
                                     <td style="padding:4px 0;"><p:inputText value="#{tabTalepController.miktar}" style="width:100%"/></td>
                                 </tr>
                             </table>
+                        </h:panelGroup>
+
+                        <!-- Teslimat: imzalı teslimat formu bu adımda taranır -->
+                        <h:panelGroup rendered="#{tabTalepController.primaryAction == enumTabTalepIslem.TESLIM_ET}">
+                            <div style="margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;">
+                                <strong style="font-size:13px;">#{messages.imzaliTeslimatFormu}</strong>
+                                <p:fileUpload listener="#{tabTalepController.uploadTeslimatFormu}" mode="advanced"
+                                              auto="true" multiple="false" update="@form,:growl"
+                                              label="#{messages.buttonEkle}"
+                                              allowTypes="/(\.|\/)(pdf|jpe?g|png|doc|docx)$/"
+                                              styleClass="ui-button-secondary">
+                                    <p:validateFile sizeLimit="10000000"/>
+                                </p:fileUpload>
+                            </div>
                         </h:panelGroup>
 
                         <p:inputTextarea styleClass="otd-note" value="#{tabTalepController.transitionDescription}"
@@ -374,10 +420,16 @@
                             </span>
                         </p:column>
                         <p:column headerText="#{messages.islemText}">
-                            <p:commandButton value="Gerçekleşti" icon="pi pi-check" styleClass="ui-button-success"
-                                             actionListener="#{tabRandevuController.completeRandevu(randevu)}"
-                                             process="@this" update="@form,:growl"
-                                             rendered="#{randevu.durum == enumRandevuDurumu.PLANLANDI}"/>
+                            <p:commandButton value="#{messages.buttonRandevuyaGeldi}" icon="pi pi-check" styleClass="ui-button-success"
+                                             actionListener="#{tabTalepController.applyTransition(enumTabTalepIslem.RANDEVUYA_GELDI)}"
+                                             process="@form" update="@form,:growl"
+                                             rendered="#{randevu.durum == enumRandevuDurumu.PLANLANDI
+                                                        and randevu.randevuTuru == enumRandevuTuru.OLCU}"/>
+                            <p:commandButton value="#{messages.buttonRandevuyaGeldi}" icon="pi pi-check" styleClass="ui-button-success"
+                                             actionListener="#{tabTalepController.applyTransition(enumTabTalepIslem.TESLIMAT_RANDEVUSUNA_GELDI)}"
+                                             process="@form" update="@form,:growl"
+                                             rendered="#{randevu.durum == enumRandevuDurumu.PLANLANDI
+                                                        and randevu.randevuTuru == enumRandevuTuru.TESLIMAT}"/>
                         </p:column>
                     </p:dataTable>
                 </div>

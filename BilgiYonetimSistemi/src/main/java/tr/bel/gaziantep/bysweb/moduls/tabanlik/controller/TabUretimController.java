@@ -7,6 +7,7 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
@@ -43,6 +44,8 @@ public class TabUretimController extends AbstractController<TabUretim> {
     private TabUretimService service;
     @Inject
     private TabTalepWorkflowService workflowService;
+    @Inject
+    private TabTalepController tabTalepController;
 
     @Getter
     @Setter
@@ -92,6 +95,7 @@ public class TabUretimController extends AbstractController<TabUretim> {
                     miktar, aciklama);
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             refreshUretimler();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -112,6 +116,7 @@ public class TabUretimController extends AbstractController<TabUretim> {
             workflowService.completeProduction(seciliTalep.getId(), aciklama);
             FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             refreshUretimler();
+            refreshTalepDetail();
         } catch (EJBException ex) {
             Throwable cause = FacesUtil.getRootCause(ex.getCause());
             FacesUtil.addErrorMessage(cause == null ? Constants.HATA_OLUSTU : cause.getLocalizedMessage());
@@ -125,5 +130,18 @@ public class TabUretimController extends AbstractController<TabUretim> {
 
     private void refreshUretimler() {
         uretimler = seciliTalep == null ? Collections.emptyList() : service.findByTalep(seciliTalep);
+    }
+
+    private void refreshTalepDetail() {
+        if (tabTalepController.getSelected() == null || seciliTalep == null
+                || !java.util.Objects.equals(tabTalepController.getSelected().getId(), seciliTalep.getId())) {
+            return;
+        }
+        tabTalepController.readInfo();
+        var context = jakarta.faces.context.FacesContext.getCurrentInstance();
+        if (context.getPartialViewContext().isAjaxRequest()
+                && context.getViewRoot().findComponent("TabTalepViewForm") != null) {
+            PrimeFaces.current().ajax().update(":TabTalepViewForm");
+        }
     }
 }
