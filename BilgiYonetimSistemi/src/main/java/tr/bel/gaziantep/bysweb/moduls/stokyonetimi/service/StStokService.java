@@ -250,6 +250,30 @@ public class StStokService extends AbstractService<StStok> {
                 .orElse(null);
     }
 
+    public StStok findByMalzemeKodu(String kod) {
+        if (kod == null || kod.isBlank()) {
+            return null;
+        }
+        return em.createQuery("SELECT s FROM StStok s WHERE s.malzemeKodu = :kod AND s.aktif = true",
+                        StStok.class)
+                .setParameter("kod", kod.trim())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    public StStok findByStokKodu(String kod) {
+        if (kod == null || kod.isBlank()) {
+            return null;
+        }
+        return em.createQuery("SELECT s FROM StStok s WHERE s.stokKodu = :kod AND s.aktif = true",
+                        StStok.class)
+                .setParameter("kod", kod.trim())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
     @Override
     public void create(StStok entity) {
         if (entity != null) {

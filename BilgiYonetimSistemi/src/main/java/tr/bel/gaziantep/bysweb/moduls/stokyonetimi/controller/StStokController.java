@@ -13,6 +13,7 @@ import tr.bel.gaziantep.bysweb.core.entity.BaseEntity;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyKullaniciTuru;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
+import tr.bel.gaziantep.bysweb.core.utils.StringUtil;
 import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.entity.SyKullanici;
 import tr.bel.gaziantep.bysweb.moduls.stokyonetimi.entity.*;
 import tr.bel.gaziantep.bysweb.moduls.stokyonetimi.service.*;
@@ -265,6 +266,86 @@ public class StStokController extends AbstractController<StStok> {
         return newItem;
     }
 
+    /**
+     * Stok kodu ve malzeme kodunun mükerrer (aktif kayitlar arasinda) olup olmadigini kontrol eder.
+     * Bos degerler kontrol disinda birakilir (aktarim sonucu bos girilebilir).
+     */
+    private boolean isDuplicateKod() {
+        if (getSelected() == null) {
+            return false;
+        }
+        StStok selected = getSelected();
+
+        String malzemeKodu = selected.getMalzemeKodu();
+        if (!StringUtil.isBlank(malzemeKodu)) {
+            malzemeKodu = malzemeKodu.trim();
+            selected.setMalzemeKodu(malzemeKodu);
+            StStok existing = stStokService.findByMalzemeKodu(malzemeKodu);
+            if (existing != null && !Objects.equals(existing.getId(), selected.getId())) {
+                FacesUtil.addErrorMessage("Bu malzeme koduna ait zaten bir stok kaydı bulunmaktadır.");
+                return true;
+            }
+        }
+
+        String stokKodu = selected.getStokKodu();
+        if (!StringUtil.isBlank(stokKodu)) {
+            stokKodu = stokKodu.trim();
+            selected.setStokKodu(stokKodu);
+            StStok existing = stStokService.findByStokKodu(stokKodu);
+            if (existing != null && !Objects.equals(existing.getId(), selected.getId())) {
+                FacesUtil.addErrorMessage("Bu stok koduna ait zaten bir stok kaydı bulunmaktadır.");
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void save(ActionEvent event) {
+        if (getSelected() != null) {
+            try {
+                if (isDuplicateKod()) {
+                    return;
+                }
+                super.save(event);
+            } catch (Exception ex) {
+                log.error(null, ex);
+                FacesUtil.errorMessage(Constants.HATA_OLUSTU);
+            }
+        }
+    }
+
+    @Override
+    public void saveNew(ActionEvent event) {
+        if (getSelected() != null) {
+            try {
+                if (isDuplicateKod()) {
+                    return;
+                }
+                super.saveNew(event);
+            } catch (Exception ex) {
+                log.error(null, ex);
+                FacesUtil.errorMessage(Constants.HATA_OLUSTU);
+            }
+        }
+    }
+
+    public void generateMalzemeKodu() {
+        if (getSelected() == null) {
+            return;
+        }
+        getSelected().setMalzemeKodu(stStokService.getNextMalzemeKodu());
+    }
+
+    public void generateStokKodu() {
+        if (getSelected() == null) {
+            return;
+        }
+        getSelected().setStokKodu(stStokService.getNextStokKodu());
+    }
+
+
     public void addBarkod() {
         if (getSelected() == null) {
             return;
@@ -339,6 +420,9 @@ public class StStokController extends AbstractController<StStok> {
     }
 
     public void saveProceed(ActionEvent event) {
+        if (getSelected() != null && isDuplicateKod()) {
+            return;
+        }
         StStok oldStok = this.getSelected();
         saveNew(event);
         StStok stok = prepareCreate(event);
