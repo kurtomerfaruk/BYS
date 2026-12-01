@@ -2,6 +2,7 @@ package tr.bel.gaziantep.bysweb.moduls.tabanlik.controller;
 
 import jakarta.ejb.EJBException;
 import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -13,7 +14,9 @@ import org.primefaces.event.FileUploadEvent;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.bys.EnumEvetHayir;
+import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
 import tr.bel.gaziantep.bysweb.core.enums.tabanlik.*;
+import tr.bel.gaziantep.bysweb.core.service.FilterOptionService;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.DateUtil;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
@@ -61,6 +64,8 @@ public class TabTalepController extends AbstractController<TabTalep> {
     private TabTeslimatService teslimatService;
     @Inject
     private TabBelgeService belgeService;
+    @Inject
+    private FilterOptionService filterOptionService;
 
     @Getter
     @Setter
@@ -137,6 +142,20 @@ public class TabTalepController extends AbstractController<TabTalep> {
 
     public TabTalepController() {
         super(TabTalep.class);
+    }
+
+    public List<SelectItem> getFilterOptions(EnumSyFiltreAnahtari key) {
+        switch (key) {
+            case TABTALEP_DURUMU -> {
+                return filterOptionService.getTabTalepDurums();
+            }
+            case TABTALEP_UCRET_TURU -> {
+                return filterOptionService.getTabTalepUcretTurs();
+            }
+            default -> {
+                return Collections.emptyList();
+            }
+        }
     }
 
     @Override

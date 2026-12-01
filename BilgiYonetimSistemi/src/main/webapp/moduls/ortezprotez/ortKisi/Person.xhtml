@@ -164,5 +164,14 @@
     <p:outputLabel value="#{messages.iskurLabel}" for="@next"/>
     <p:selectBooleanCheckbox id="iskurKaydi" value="#{ortKisiController.selected.gnlKisi.iskurKaydi}"/>
 
+    <p:outputLabel value="#{messages.meslekLabel}" for="@next"/>
+    <p:selectOneMenu value="#{ortKisiController.selected.gnlKisi.meslek}" filter="true" converter="omnifaces.SelectItemsConverter">
+        <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
+        <f:selectItems value="#{gnlMeslekController.items}"
+                       var="mesleks"
+                       itemLabel="#{mesleks.tanim}"
+                       itemValue="#{mesleks.tanim}"/>
+    </p:selectOneMenu>
+
 </ui:composition>
 </html>

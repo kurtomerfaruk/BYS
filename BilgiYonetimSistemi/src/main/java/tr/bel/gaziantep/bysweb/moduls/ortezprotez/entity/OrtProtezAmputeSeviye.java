@@ -19,6 +19,7 @@ import java.io.Serial;
 @Setter
 @Entity
 @Table(name = "ORTPROTEZ_AMPUTE_SEVIYE")
+@Deprecated
 public class OrtProtezAmputeSeviye extends BaseEntity {
 
     @Serial

@@ -316,6 +316,10 @@ public class GnlKisi extends BaseEntity {
     @Builder.Default
     private List<GnlKisiAldigiYardimlar> gnlKisiAldigiYardimlarList = new ArrayList<>();
 
+    @OneToOne(mappedBy = "gnlKisi", cascade = CascadeType.ALL)
+    @Builder.Default
+    private GnlKisiAileBilgi kisiAileBilgi = new GnlKisiAileBilgi();
+
     @Transient
     @Getter(AccessLevel.NONE)
     private String adSoyad;
@@ -327,6 +331,12 @@ public class GnlKisi extends BaseEntity {
         return result;
     }
 
+    @PostLoad
+    private void postLoad() {
+        if (kisiAileBilgi != null && kisiAileBilgi.getGnlKisi() == null) {
+            kisiAileBilgi.setGnlKisi(this);
+        }
+    }
 
     @Override
     public int hashCode() {

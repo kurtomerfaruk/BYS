@@ -37,60 +37,53 @@
                        itemLabel="#{olusum.tanim.toString()}"/>
     </p:selectCheckboxMenu>
 
-    <p:outputLabel value="#{messages.engelSeviyesiLabel}" for="@next"/>
-    <p:panelGrid columns="2"
-                 columnClasses="ui-grid-col-3,ui-grid-col-9"
-                 layout="grid"
-                 styleClass="ui-panelgrid-blank ui-fluid"
-                 style="border:0px none; background-color:transparent;">
+    <!--    <p:outputLabel value="#{messages.engelSeviyesiLabel}" for="@next"/>-->
+    <!--    <p:panelGrid columns="2"-->
+    <!--                 columnClasses="ui-grid-col-3,ui-grid-col-9"-->
+    <!--                 layout="grid"-->
+    <!--                 styleClass="ui-panelgrid-blank ui-fluid"-->
+    <!--                 style="border:0px none; background-color:transparent;">-->
 
-        <p:row styleClass="mt-4">
-            <p:column>
-                <p:selectBooleanCheckbox value="#{ortKisiController.selected.protez}" itemLabel="#{messages.protezText}">
-                    <p:ajax event="change" update="protezSeviyesi"/>
-                </p:selectBooleanCheckbox>
-                <p:selectCheckboxMenu id="protezSeviyesi"
-                                      value="#{ortKisiController.amputeSeviyeList}"
-                                      label="#{messages.protezAmputeSeviyeText}" multiple="true"
-                                      filter="true" filterMatchMode="startsWith" styleClass="checkboxMenu"
-                                      disabled="#{!ortKisiController.selected.protez}">
-                    <f:selectItems value="#{ortProtezAmputeSeviyeController.items}"
-                                   var="amputeSeviyes"
-                                   itemValue="#{amputeSeviyes}"
-                                   itemLabel="#{amputeSeviyes.tanim}"/>
-                </p:selectCheckboxMenu>
-            </p:column>
-            <p:column>
-                <!--                <h:panelGroup>-->
-                <!--                            <span class="ui-float-label">-->
-                <!--                                <p:inputText id="protezSeviyesi" value="#{ortKisiController.selected.protezSeviyesi}" title="#{messages
-                .amputeSeviyesiText}"-->
-                <!--                                             disabled="#{!ortKisiController.selected.protez}"/>-->
-                <!--                                <p:outputLabel value="#{messages.amputeSeviyesiText}" for="@previous"/>-->
-                <!--                            </span>-->
-                <!--                </h:panelGroup>-->
+    <!--        <p:row styleClass="mt-4">-->
+    <!--            <p:column>-->
+    <!--                <p:selectBooleanCheckbox value="#{ortKisiController.selected.protez}" itemLabel="#{messages.protezText}">-->
+    <!--                    <p:ajax event="change" update="protezSeviyesi"/>-->
+    <!--                </p:selectBooleanCheckbox>-->
+    <!--                <p:selectCheckboxMenu id="protezSeviyesi"-->
+    <!--                                      value="#{ortKisiController.amputeSeviyeList}"-->
+    <!--                                      label="#{messages.protezAmputeSeviyeText}" multiple="true"-->
+    <!--                                      filter="true" filterMatchMode="startsWith" styleClass="checkboxMenu"-->
+    <!--                                      disabled="#{!ortKisiController.selected.protez}">-->
+    <!--                    <f:selectItems value="#{ortProtezAmputeSeviyeController.items}"-->
+    <!--                                   var="amputeSeviyes"-->
+    <!--                                   itemValue="#{amputeSeviyes}"-->
+    <!--                                   itemLabel="#{amputeSeviyes.tanim}"/>-->
+    <!--                </p:selectCheckboxMenu>-->
+    <!--            </p:column>-->
+    <!--            <p:column>-->
 
-            </p:column>
-        </p:row>
 
-        <p:row styleClass="mt-4">
-            <p:column>
-                <p:selectBooleanCheckbox value="#{ortKisiController.selected.ortez}" itemLabel="#{messages.ortezText}">
-                    <p:ajax event="change" update="ortezTipi"/>
-                </p:selectBooleanCheckbox>
-            </p:column>
-            <p:column>
-                <h:panelGroup>
-                           <span class="ui-float-label">
-                                <p:inputText id="ortezTipi" value="#{ortKisiController.selected.ortezTipi}" title="#{messages.ortezTipiText}"
-                                             disabled="#{!ortKisiController.selected.ortez}"/>
-                                <p:outputLabel value="#{messages.ortezTipiText}" for="@previous"/>
-                           </span>
-                </h:panelGroup>
-            </p:column>
-        </p:row>
+    <!--            </p:column>-->
+    <!--        </p:row>-->
 
-    </p:panelGrid>
+    <!--        <p:row styleClass="mt-4">-->
+    <!--            <p:column>-->
+    <!--                <p:selectBooleanCheckbox value="#{ortKisiController.selected.ortez}" itemLabel="#{messages.ortezText}">-->
+    <!--                    <p:ajax event="change" update="ortezTipi"/>-->
+    <!--                </p:selectBooleanCheckbox>-->
+    <!--            </p:column>-->
+    <!--            <p:column>-->
+    <!--                <h:panelGroup>-->
+    <!--                           <span class="ui-float-label">-->
+    <!--                                <p:inputText id="ortezTipi" value="#{ortKisiController.selected.ortezTipi}" title="#{messages.ortezTipiText}"-->
+    <!--                                             disabled="#{!ortKisiController.selected.ortez}"/>-->
+    <!--                                <p:outputLabel value="#{messages.ortezTipiText}" for="@previous"/>-->
+    <!--                           </span>-->
+    <!--                </h:panelGroup>-->
+    <!--            </p:column>-->
+    <!--        </p:row>-->
+
+    <!--    </p:panelGrid>-->
 
     <p:outputLabel value="#{messages.kullandigiCihazlarOrtezLabel}" for="@next"/>
     <p:selectCheckboxMenu id="ortezCihaz"

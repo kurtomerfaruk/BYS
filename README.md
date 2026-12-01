@@ -4,19 +4,22 @@ Gaziantep Buyuksehir Belediyesi icin gelistirilen, vatandas sosyal hizmetlerini 
 
 ## Moduller
 
-| Modul | Aciklama |
-|-------|----------|
-| **Sistem Yonetimi** | Kullanici, rol, yetki yonetimi (RBAC), duyurular, sistem ayarlari |
-| **Genel** | Vatandas, personel, sehir/ilce/mahalle, egitim, hastalik, banka, kurs, anket kayitlari |
-| **Engelsizler** | Engelli vatandas kayitlari, arac/tedavi gerec teslimi, gorusmeler, sosyal arastirma |
-| **Engelsiz Kariyer Merkezi** | Kursiyer, kurs, is basvurulari, devam takibi |
-| **Aktif Yasam** | Aktif yasam programlari, etkinlikler, saglik bilgileri, gunluk planlar |
-| **Evim Dunyalara Bedel** | Yasli bakim basvurulari, hizmet planlama, memnuniyet anketleri |
-| **Moral Evi** | Sosyal bakim merkezi - kisi kayitlari, etkinlikler, giris/cikis takibi |
-| **Ileri Yas** | Yasli hizmetleri - kisi yonetimi, talep/konu takibi |
-| **Ortez Protez** | Hasta kayitlari, olcum, malzeme talep, stok, fizik tedavi, randevu, proje yonetimi |
-| **Saglik Hizmetleri** | Saglik randevulari, kisi saglik kayitlari, kan testi, obezite anketi |
-| **Hafriyat** | Hafriyat isleri, firmalar, araclar, depo, fatura, kasa |
+| Modul                        | Aciklama                                                                                                                                                                                                               |
+|------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Sistem Yonetimi**          | Kullanici, rol, yetki yonetimi (RBAC), duyurular, sistem ayarlari                                                                                                                                                      |
+| **Genel**                    | Vatandas, personel, sehir/ilce/mahalle, egitim, hastalik, banka, kurs, anket kayitlari                                                                                                                                 |
+| **Engelsizler**              | Engelli vatandas kayitlari, arac/tedavi gerec teslimi, gorusmeler, sosyal arastirma                                                                                                                                    |
+| **Engelsiz Kariyer Merkezi** | Kursiyer, kurs, is basvurulari, devam takibi                                                                                                                                                                           |
+| **Aktif Yasam**              | Aktif yasam programlari, etkinlikler, saglik bilgileri, gunluk planlar                                                                                                                                                 |
+| **Evim Dunyalara Bedel**     | Yasli bakim basvurulari, hizmet planlama, memnuniyet anketleri                                                                                                                                                         |
+| **Moral Evi**                | Sosyal bakim merkezi - kisi kayitlari, etkinlikler, giris/cikis takibi                                                                                                                                                 |
+| **Ileri Yas**                | Yasli hizmetleri - kisi yonetimi, talep/konu takibi                                                                                                                                                                    |
+| **Ortez Protez**             | Hasta kayitlari, olcum, malzeme talep, stok, fizik tedavi, randevu, proje yonetimi                                                                                                                                     |
+| **Saglik Hizmetleri**        | Saglik randevulari, kisi saglik kayitlari, kan testi, obezite anketi                                                                                                                                                   |
+| **Psikiyatrik Linigi**       | Psikiyatrik klinik hasta takibi - hasta, aile/sosyal inceleme, bireysel gorusme ve tedavi plani, madde kullanimi, opiyat yoksunluk, revir/anemnez, hemsire gozlem formu, talep, verilen hizmet, izin, naranon, taburcu |
+| **Stok Yonetimi**            | Stok, depo, birim, kategori, barkod, stok hareket ve bakiye, alim, tedarikci, transfer, sayim, maliyet katmani/tuketim, depo yetki, islem logu, raporlama                                                              |
+| **Tabanlik**                 | Tabanlik kisileri, talep ve hareket takibi, randevu, olcum/detay, belge ve belge zorunlulugu, uretim/karar, teslimat, odeme                                                                                            |
+| **Hafriyat**                 | Hafriyat isleri, firmalar, araclar, depo, fatura, kasa                                                                                                                                                                 |
 
 ## Teknoloji
 
@@ -43,16 +46,16 @@ Gaziantep Buyuksehir Belediyesi icin gelistirilen, vatandas sosyal hizmetlerini 
 
 ```
 BYS/
-??? pom.xml                          # Ana Maven POM (cokuli modul)
-??? BilgiYonetimSistemi/             # Ana uygulama modulu (WAR)
-?   ??? src/main/
-?       ??? java/tr/bel/gaziantep/bysweb/
-?       ?   ??? core/                # Cekirdek cerceve katmani
-?       ?   ??? moduls/              # Is modulleri (11 modul)
-?       ?   ??? webservice/          # Dis servis entegrasyonlari & REST API
-?       ??? resources/
-?       ??? webapp/                  # XHTML sayfalari, statik dosyalar
-??? leafmap/                         # Ozel JSF bilesen kutuphanesi (JAR)
+├── pom.xml                          # Ana Maven POM (cokuli modul)
+├── BilgiYonetimSistemi/             # Ana uygulama modulu (WAR)
+│   └── src/main/
+│       ├── java/tr/bel/gaziantep/bysweb/
+│       │   ├── core/                # Cekirdek cerceve katmani
+│       │   ├── moduls/              # Is modulleri (14 modul)
+│       │   └── webservice/          # Dis servis entegrasyonlari & REST API
+│       ├── resources/
+│       └── webapp/                  # XHTML sayfalari, statik dosyalar
+└── leafmap/                         # Ozel JSF bilesen kutuphanesi (JAR)
 ```
 
 ## On Gereksinimler
@@ -71,7 +74,7 @@ mvn clean package
 
 Uretilen dosyalar:
 - `leafmap/target/leafmap-1.0.0.jar` (ozel JSF bilesen kutuphanesi)
-- `BilgiYonetimSistemi/target/BilgiYonetimSistemi-1.15.0.war` (ana uygulama)
+- `BilgiYonetimSistemi/target/BilgiYonetimSistemi-1.30.0.war` (ana uygulama)
 
 ## Kurulum & Calistirma
 
@@ -85,6 +88,10 @@ Uretilen dosyalar:
 5. Varsayilan giris sayfasi: `giris.xhtml`
 
 > **Not:** Hibernate `hbm2ddl.auto=validate` modundadir. Veritabani semasi onceden olusturulmali ve JPA varlik siniflariyla eslesmelidir.
+
+Ortez-Protez workflow ve Tabanlik modulleri icin gerekli tablolar, `SYYETKI` yetkileri ve
+`SYTABLO`/`SYKOLON` kayitlari veritabaninda JPA entity'leriyle birebir eslesmelidir.
+Tabanlik test senaryolari `docs/test_senarios.md` dosyasindadir.
 
 ## REST API
 

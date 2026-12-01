@@ -76,7 +76,9 @@ public enum EnumSyFiltreAnahtari implements BaseEnum {
     STTEDARIKCI_TUR("Stok Takip Tedarikçi Tür"),
     STALIS_BELGE_TURU("Stok Takip Alış Belge Türü"),
     ORTTALEP_DURUMU("Ortez/Protez Talep Durumu"),
-    ORTTALEP_TIPI("Ortez/Protez Talep Tipi");
+    ORTTALEP_TIPI("Ortez/Protez Talep Tipi"),
+    TABTALEP_DURUMU("Tabanlık Talep Durumu"),
+    TABTALEP_UCRET_TURU("Tabanlık Ücret Türü");
 
     private final String label;
 

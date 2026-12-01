@@ -40,13 +40,6 @@
                        itemLabel="#{yakinlikDerecesis.displayValue}"/>
     </p:selectManyCheckbox>
 
-    <p:outputLabel value="#{messages.meslekLabel}" for="@next"/>
-    <p:selectOneMenu value="#{ortKisiController.selected.gnlKisi.meslek}" filter="true" converter="omnifaces.SelectItemsConverter">
-        <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
-        <f:selectItems value="#{gnlMeslekController.items}"
-                       var="mesleks"
-                       itemLabel="#{mesleks.tanim}"
-                       itemValue="#{mesleks.tanim}"/>
-    </p:selectOneMenu>
+
 </ui:composition>
 </html>

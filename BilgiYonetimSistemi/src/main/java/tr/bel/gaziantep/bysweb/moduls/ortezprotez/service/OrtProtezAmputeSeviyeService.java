@@ -12,6 +12,7 @@ import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtProtezAmputeSeviye;
  * @version 1.30.0
  * @since 24.11.2026 13:24
  */
+@Deprecated
 @Stateless
 public class OrtProtezAmputeSeviyeService extends AbstractService<OrtProtezAmputeSeviye> {
     public OrtProtezAmputeSeviyeService() {

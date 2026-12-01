@@ -12,7 +12,10 @@ import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractKisiController;
 import tr.bel.gaziantep.bysweb.core.enums.bys.EnumModul;
+import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlGelirKaynagi;
 import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlYakinlikDerecesi;
+import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlYardimAlinanYerler;
+import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlYardimTuru;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtCihazTur;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
 import tr.bel.gaziantep.bysweb.core.service.FilterOptionService;
@@ -23,11 +26,10 @@ import tr.bel.gaziantep.bysweb.moduls.engelsizler.entity.EyKisi;
 import tr.bel.gaziantep.bysweb.moduls.engelsizler.entity.EyKisiEngelinOlusumu;
 import tr.bel.gaziantep.bysweb.moduls.engelsizler.service.EyKisiEngelGrubuService;
 import tr.bel.gaziantep.bysweb.moduls.engelsizler.service.EyKisiService;
-import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlIl;
-import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlIlce;
-import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlKisi;
-import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlMahalle;
-import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.*;
+import tr.bel.gaziantep.bysweb.moduls.genel.entity.*;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtCihaz;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtKisi;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtKisiKullandigiCihaz;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtKisiService;
 
 import java.io.Serial;
@@ -80,7 +82,16 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
     private List<EnumGnlYakinlikDerecesi> yakinlikDerecesiList;
     @Getter
     @Setter
-    private List<OrtProtezAmputeSeviye> amputeSeviyeList;
+    private List<EnumGnlGelirKaynagi> aileninGelirKaynagis;
+    @Getter
+    @Setter
+    private List<EnumGnlYardimAlinanYerler> yardimAlinanYerlers;
+    @Getter
+    @Setter
+    private List<EnumGnlYardimTuru> yardimTurus;
+//    @Getter
+//    @Setter
+//    private List<OrtProtezAmputeSeviye> amputeSeviyeList;
 
     public OrtKisiController() {
         super(OrtKisi.class);
@@ -110,6 +121,9 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 .gnlIlce(new GnlIlce())
                 .gnlMahalle(new GnlMahalle())
                 .eklemeYeri(EnumModul.ORTEZ_PROTEZ).build();
+        GnlKisiAileBilgi aileBilgi = new GnlKisiAileBilgi();
+        aileBilgi.setGnlKisi(kisi);
+        kisi.setKisiAileBilgi(aileBilgi);
         newItem.setGnlKisi(kisi);
         clearList();
         return newItem;
@@ -162,26 +176,29 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                     }
                 }
 
-                List<OrtKisiKullandigiCihaz> ortezCihazs =
-                        this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.ORTEZ)).toList();
-                ortezCihazList = Function.filterAndCollect(ortezCihazs, OrtKisiKullandigiCihaz::isSecili,
-                        OrtKisiKullandigiCihaz::getOrtCihaz);
-                List<OrtKisiKullandigiCihaz> protezCihazs =
-                        this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.PROTEZ)).toList();
-                protezCihazList = Function.filterAndCollect(protezCihazs, OrtKisiKullandigiCihaz::isSecili,
-                        OrtKisiKullandigiCihaz::getOrtCihaz);
+                readInfo();
 
-                amputeSeviyeList = Function.filterAndCollect(this.getSelected().getOrtKisiProtezAmputeSeviyeList(),
-                        OrtKisiProtezAmputeSeviye::isSecili, OrtKisiProtezAmputeSeviye::getOrtProtezAmputeSeviye);
+//                List<OrtKisiKullandigiCihaz> ortezCihazs =
+//                        this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.ORTEZ)).toList();
+//                ortezCihazList = Function.filterAndCollect(ortezCihazs, OrtKisiKullandigiCihaz::isSecili,
+//                        OrtKisiKullandigiCihaz::getOrtCihaz);
+//                List<OrtKisiKullandigiCihaz> protezCihazs =
+//                        this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.PROTEZ)).toList();
+//                protezCihazList = Function.filterAndCollect(protezCihazs, OrtKisiKullandigiCihaz::isSecili,
+//                        OrtKisiKullandigiCihaz::getOrtCihaz);
 
-                yakinlikDerecesiList = new ArrayList<>();
-                String birinciDereceVefatDurumu = StringUtil.removeBracket(this.getSelected().getBirinciDereceVefatDurumu());
-                if (StringUtil.isNotBlank(birinciDereceVefatDurumu)) {
-                    yakinlikDerecesiList = new ArrayList<>();
-                    yakinlikDerecesiList = Arrays.stream(birinciDereceVefatDurumu.split(","))
-                            .map(EnumGnlYakinlikDerecesi::fromName)
-                            .collect(Collectors.toList());
-                }
+//                amputeSeviyeList = Function.filterAndCollect(this.getSelected().getOrtKisiProtezAmputeSeviyeList(),
+//                        OrtKisiProtezAmputeSeviye::isSecili, OrtKisiProtezAmputeSeviye::getOrtProtezAmputeSeviye);
+
+//                yakinlikDerecesiList = new ArrayList<>();
+//                String birinciDereceVefatDurumu = StringUtil.removeBracket(this.getSelected().getBirinciDereceVefatDurumu());
+//                if (StringUtil.isNotBlank(birinciDereceVefatDurumu)) {
+//                    yakinlikDerecesiList = new ArrayList<>();
+//                    assert birinciDereceVefatDurumu != null;
+//                    yakinlikDerecesiList = Arrays.stream(birinciDereceVefatDurumu.split(","))
+//                            .map(EnumGnlYakinlikDerecesi::fromName)
+//                            .collect(Collectors.toList());
+//                }
             } catch (Exception ex) {
                 log.error(null, ex);
                 FacesUtil.errorMessage(Constants.HATA_OLUSTU);
@@ -190,13 +207,43 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
 
     }
 
+    public void readInfo() {
+        if (this.getSelected() != null) {
+            List<OrtKisiKullandigiCihaz> ortezCihazs =
+                    this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.ORTEZ)).toList();
+            ortezCihazList = Function.filterAndCollect(ortezCihazs, OrtKisiKullandigiCihaz::isSecili,
+                    OrtKisiKullandigiCihaz::getOrtCihaz);
+            List<OrtKisiKullandigiCihaz> protezCihazs =
+                    this.getSelected().getOrtKisiKullandigiCihazList().stream().filter(x -> x.getOrtCihaz().getCihazTur().equals(EnumOrtCihazTur.PROTEZ)).toList();
+            protezCihazList = Function.filterAndCollect(protezCihazs, OrtKisiKullandigiCihaz::isSecili,
+                    OrtKisiKullandigiCihaz::getOrtCihaz);
+            aileninGelirKaynagis = Function.filterAndCollect(this.getSelected().getGnlKisi().getGnlKisiGelirKaynagiList(), GnlKisiGelirKaynagi::isSecili, GnlKisiGelirKaynagi::getTanim);
+            yardimAlinanYerlers = Function.filterAndCollect(this.getSelected().getGnlKisi().getGnlKisiYardimAlinanYerlerList(), GnlKisiYardimAlinanYerler::isSecili, GnlKisiYardimAlinanYerler::getTanim);
+            yardimTurus = Function.filterAndCollect(this.getSelected().getGnlKisi().getGnlKisiAldigiYardimlarList(), GnlKisiAldigiYardimlar::isSecili, GnlKisiAldigiYardimlar::getTanim);
+
+
+            yakinlikDerecesiList = new ArrayList<>();
+            String birinciDereceVefatDurumu = StringUtil.removeBracket(this.getSelected().getBirinciDereceVefatDurumu());
+            if (StringUtil.isNotBlank(birinciDereceVefatDurumu)) {
+                yakinlikDerecesiList = new ArrayList<>();
+                assert birinciDereceVefatDurumu != null;
+                yakinlikDerecesiList = Arrays.stream(birinciDereceVefatDurumu.split(","))
+                        .map(EnumGnlYakinlikDerecesi::fromName)
+                        .collect(Collectors.toList());
+            }
+        }
+    }
+
     public void clearList() {
         ortezCihazList = new ArrayList<>();
         protezCihazList = new ArrayList<>();
         engelinOlusumuList = new ArrayList<>();
         yakinlikDerecesiList = new ArrayList<>();
-        amputeSeviyeList = new ArrayList<>();
+//        amputeSeviyeList = new ArrayList<>();
         eyEngelGrubus = new ArrayList<>();
+        aileninGelirKaynagis = new ArrayList<>();
+        yardimAlinanYerlers = new ArrayList<>();
+        yardimTurus = new ArrayList<>();
     }
 
     @Override
@@ -206,8 +253,11 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 if (isDuplicatePatient()) {
                     return;
                 }
+                ensureAileBilgiInitialized();
                 generateYakinlikDerecesi();
-                service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, amputeSeviyeList);
+//                service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, amputeSeviyeList);
+                service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, aileninGelirKaynagis,
+                        yardimAlinanYerlers, yardimTurus);
                 FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             } catch (Exception ex) {
                 log.error(null, ex);
@@ -240,18 +290,34 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
         return false;
     }
 
-    public void getViewInfo(OrtKisi ortHasta) {
-        if (ortHasta != null) {
-            this.setSelected(ortHasta);
-            getDisabledInfo();
-            PrimeFaces.current().executeScript("PF('OrtKisiViewDialog').show()");
-        }
-    }
+//    public void getViewInfo(OrtKisi ortHasta) {
+//        if (ortHasta != null) {
+//            this.setSelected(ortHasta);
+//            getDisabledInfo();
+//            PrimeFaces.current().executeScript("PF('OrtKisiViewDialog').show()");
+//        }
+//    }
 
     private void generateYakinlikDerecesi() {
         String yakinlikDereceleri = EnumUtil.enumListToString(yakinlikDerecesiList);
         this.getSelected().setBirinciDereceVefatDurumu(yakinlikDereceleri);
     }
 
+    /**
+     * Eski kayıtlarda kisiAileBilgileri null veya gnlKisi referansı eksik olabilir;
+     * save'dan önce garanti eder.
+     */
+    private void ensureAileBilgiInitialized() {
+        GnlKisi kisi = this.getSelected().getGnlKisi();
+        if (kisi != null) {
+            if (kisi.getKisiAileBilgi() == null) {
+                GnlKisiAileBilgi aileBilgileri = new GnlKisiAileBilgi();
+                aileBilgileri.setGnlKisi(kisi);
+                kisi.setKisiAileBilgi(aileBilgileri);
+            } else if (kisi.getKisiAileBilgi().getGnlKisi() == null) {
+                kisi.getKisiAileBilgi().setGnlKisi(kisi);
+            }
+        }
+    }
 
 }

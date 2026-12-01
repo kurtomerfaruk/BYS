@@ -41,6 +41,18 @@
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="economicEditTab" data-bs-toggle="tab"
+                                        data-bs-target="#economicEditTabPane" type="button" role="tab"
+                                        aria-controls="economicEditTabPane" aria-selected="false">Ekonomik Durum
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="socialAssistanceEditTab" data-bs-toggle="tab"
+                                        data-bs-target="#socialAssistanceEditTabPane" type="button" role="tab"
+                                        aria-controls="socialAssistanceEditTabPane" aria-selected="false">Sosyal Yardım Durumu
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="examinationEditTab" data-bs-toggle="tab"
                                         data-bs-target="#examinationEditTabPane" type="button" role="tab"
                                         aria-controls="examinationEditTabPane" aria-selected="false">Muayene Durumu
@@ -68,7 +80,18 @@
                                     <ui:include src="/moduls/ortezprotez/ortKisi/Health.xhtml"/>
                                 </p:panelGrid>
                             </div>
-
+                            <div class="tab-pane" id="economicEditTabPane">
+                                <p:panelGrid id="economicPanel" columns="2" styleClass="w-100" rendered="#{ortKisiController.selected!=null}"
+                                             layout="tabular">
+                                    <ui:include src="/moduls/ortezprotez/ortKisi/Economic.xhtml"/>
+                                </p:panelGrid>
+                            </div>
+                            <div class="tab-pane" id="socialAssistanceEditTabPane">
+                                <p:panelGrid id="socialAssistancePanel" columns="2" styleClass="w-100" rendered="#{ortKisiController.selected!=null}"
+                                             layout="tabular">
+                                    <ui:include src="/moduls/ortezprotez/ortKisi/SocialAssistanceTab.xhtml"/>
+                                </p:panelGrid>
+                            </div>
                             <div class="tab-pane" id="examinationEditTabPane">
                                 <p:panelGrid id="examinationPanel" columns="2" styleClass="w-100" rendered="#{ortKisiController.selected!=null}"
                                              layout="tabular">

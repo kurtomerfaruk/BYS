@@ -28,6 +28,8 @@ import tr.bel.gaziantep.bysweb.core.enums.saglikhizmetleri.EnumShDanismanlikHizm
 import tr.bel.gaziantep.bysweb.core.enums.saglikhizmetleri.EnumShObeziteHizmet;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.*;
 import tr.bel.gaziantep.bysweb.core.enums.stokyonetimi.*;
+import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabTalepDurumu;
+import tr.bel.gaziantep.bysweb.core.enums.tabanlik.EnumTabUcretTuru;
 import tr.bel.gaziantep.bysweb.moduls.aktifyasam.entity.AyBirim;
 import tr.bel.gaziantep.bysweb.moduls.aktifyasam.service.AyBirimService;
 import tr.bel.gaziantep.bysweb.moduls.engelsizler.entity.EyTalepKonu;
@@ -471,6 +473,18 @@ public class FilterOptionService implements java.io.Serializable{
 
     public List<SelectItem> getOrtMalzemeTalepDurums() {
         return Arrays.stream(EnumOrtMalzemeDurumu.values())
+                .map(value -> new SelectItem(value, value.getDisplayValue()))
+                .collect(Collectors.toList());
+    }
+
+    public List<SelectItem> getTabTalepDurums() {
+        return Arrays.stream(EnumTabTalepDurumu.values())
+                .map(value -> new SelectItem(value, value.getDisplayValue()))
+                .collect(Collectors.toList());
+    }
+
+    public List<SelectItem> getTabTalepUcretTurs() {
+        return Arrays.stream(EnumTabUcretTuru.values())
                 .map(value -> new SelectItem(value, value.getDisplayValue()))
                 .collect(Collectors.toList());
     }

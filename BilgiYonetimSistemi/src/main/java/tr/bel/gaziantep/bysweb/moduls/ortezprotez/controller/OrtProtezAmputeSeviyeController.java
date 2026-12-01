@@ -16,6 +16,7 @@ import java.io.Serial;
 @Named
 @ViewScoped
 @Slf4j
+@Deprecated
 public class OrtProtezAmputeSeviyeController extends AbstractController<OrtProtezAmputeSeviye> {
     @Serial
     private static final long serialVersionUID = -3516127917039189291L;

@@ -13,6 +13,7 @@ import java.io.Serial;
  * @version 1.30.0
  * @since 24.11.2026 14:19
  */
+@Deprecated
 @Getter
 @Setter
 @Entity

@@ -51,18 +51,18 @@ public class OrtKisi extends BaseEntity {
     @Column(name = "ENGEL_OLUSMA_DURUMU", length = 50)
     private String engelOlusmaDurumu;
 
-    @ColumnDefault("0")
-    @Column(name = "PROTEZ", nullable = false)
-    private boolean protez;
-
-    @ColumnDefault("0")
-    @Column(name = "ORTEZ", nullable = false)
-    private boolean ortez;
-
-    @Size(max = 150)
-    @Nationalized
-    @Column(name = "ORTEZ_TIPI", length = 150)
-    private String ortezTipi;
+//    @ColumnDefault("0")
+//    @Column(name = "PROTEZ", nullable = false)
+//    private boolean protez;
+//
+//    @ColumnDefault("0")
+//    @Column(name = "ORTEZ", nullable = false)
+//    private boolean ortez;
+//
+//    @Size(max = 150)
+//    @Nationalized
+//    @Column(name = "ORTEZ_TIPI", length = 150)
+//    private String ortezTipi;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "AMELIYAT_OLDUGU_GNLHASTANE_ID")
@@ -83,13 +83,13 @@ public class OrtKisi extends BaseEntity {
 
     @Nationalized
     @Lob
-    @Column(name = "HASTANIN_OYKUSU")
-    private String hastaninOykusu;
+    @Column(name = "ANEMNEZ")
+    private String anemnez;
 
     @Nationalized
     @Lob
-    @Column(name = "HASTANIN_TALEBI")
-    private String hastaninTalebi;
+    @Column(name = "UZMAN_GORUS_VE_KARARI")
+    private String uzmanGorusVeKarari;
 
     @OneToMany(mappedBy = "ortKisi", fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @SQLRestriction("AKTIF=true")
