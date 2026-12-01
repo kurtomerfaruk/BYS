@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:coco="jakarta.faces.composite/ui">
+
+<ui:composition>
+
+    <coco:editpage id="OrtFizikTedaviEditForm"
+                   model="#{ortFizikTedaviController.selected}"
+                   widgetVar="OrtFizikTedaviEditDialog"
+                   actionListener="#{ortFizikTedaviController.save}"
+                   listForm="OrtFizikTedaviListForm">
+
+
+        <p:outputLabel value="#{messages.tarihLabel}" for="@next"/>
+        <p:datePicker locale="tr" pattern="#{messages.tarihFormat}"
+                      value="#{ortFizikTedaviController.selected.tarih}"
+                      title="#{messages.tarihText}" mask="true"
+                      monthNavigator="true" yearNavigator="true" showButtonBar="true"
+                      showIcon="true" showOnFocus="false"/>
+
+        <p:outputLabel value="#{messages.kisiLabel}" for="@next"/>
+        <coco:inputWithButton id="inputWithButtonOrtKisi" inputId="ortKisiId"
+                              inputValue="#{ortFizikTedaviController.selected.ortKisi.gnlKisi.tcKimlikNo}"
+                              inputTitle="#{messages.tcKimlikNoText}"
+                              actionListener="#{bysController.openCommonDialog('ortKisiSec')}"
+                              ajaxListener="#{ortFizikTedaviController.selectOrtKisi}"
+                              buttonTitle="#{messages.kisiSecmelisiniz}"
+                              size="50"
+                              dialogId="OrtFizikTedaviCreateDialogId"/>
+
+        <p:outputLabel value="#{messages.fizyoterapistLabel}" for="@next"/>
+        <p:selectOneMenu value="#{ortFizikTedaviController.selected.fizyoterapist}" required="true" converter="omnifaces.SelectItemsConverter"
+                         filter="true">
+            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+            <f:selectItems value="#{ortPersonelController.items}"
+                           var="personels"
+                           itemLabel="#{personels.gnlPersonel.gnlKisi.adSoyad}"
+                           itemValue="#{personels}"/>
+        </p:selectOneMenu>
+
+        <p:outputLabel value="#{messages.aciklamaLabel}" for="@next"/>
+        <p:inputTextarea rows="4" value="#{ortFizikTedaviController.selected.aciklama}" title="#{messages.aciklamaText}" styleClass="w-100"
+                         autoResize="false"/>
+
+
+    </coco:editpage>
+
+</ui:composition>
+
+</html>

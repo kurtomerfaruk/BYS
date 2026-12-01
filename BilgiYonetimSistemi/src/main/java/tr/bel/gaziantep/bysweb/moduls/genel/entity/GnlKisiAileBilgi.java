@@ -11,6 +11,11 @@ import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlEbeveynDurumu;
 
 import java.io.Serial;
 
+/**
+ * @author Omer Faruk KURT kurtomerfaruk@gmail.com
+ * @version 1.31.0
+ * @since 1.12.2026 12:52
+ */
 @Getter
 @Setter
 @Entity
