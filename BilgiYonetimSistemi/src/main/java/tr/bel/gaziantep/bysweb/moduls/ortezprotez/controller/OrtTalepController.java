@@ -14,7 +14,7 @@ import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepDurumu;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepIslem;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTipi;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTuru;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
 import tr.bel.gaziantep.bysweb.core.service.FilterOptionService;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
@@ -103,8 +103,11 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
             case ORTTALEP_DURUMU -> {
                 return filterOptionService.getOrtTalepDurumus();
             }
-            case ORTTALEP_TIPI -> {
-                return filterOptionService.getOrtTalepTipis();
+            case ORTTALEP_TURU -> {
+                return filterOptionService.getOrtTalepTurus();
+            }
+            case TALEP_TIPI -> {
+                return filterOptionService.getGnlTalepTipis();
             }
             default -> {
                 return Collections.emptyList();
@@ -117,7 +120,7 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
         OrtTalep newItem = super.prepareCreate(event);
         newItem.setTalepTarihi(LocalDateTime.now());
         newItem.setDurum(EnumOrtTalepDurumu.YENI_TALEP);
-        newItem.setTalepTipi(EnumOrtTalepTipi.ON_GORUSME);
+        newItem.setTalepTuru(EnumOrtTalepTuru.ON_GORUSME);
         statusHistory = Collections.emptyList();
         return newItem;
     }
@@ -311,7 +314,7 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
         if (isProcessComplete()) {
             return null;
         }
-        EnumOrtTalepTipi tipi = this.getSelected() == null ? null : this.getSelected().getTalepTipi();
+        EnumOrtTalepTuru tipi = this.getSelected() == null ? null : this.getSelected().getTalepTuru();
         EnumOrtTalepDurumu durum = this.getSelected() == null ? null : this.getSelected().getDurum();
 
         Set<EnumOrtTalepIslem> actions = availableActions;
@@ -326,10 +329,10 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
         if (actions.isEmpty()) {
             return null;
         }
-        if (tipi == EnumOrtTalepTipi.UCRETLI && actions.contains(EnumOrtTalepIslem.UCRET_BELIRLE)) {
+        if (tipi == EnumOrtTalepTuru.UCRETLI && actions.contains(EnumOrtTalepIslem.UCRET_BELIRLE)) {
             return EnumOrtTalepIslem.UCRET_BELIRLE;
         }
-        if (tipi != EnumOrtTalepTipi.UCRETLI && actions.contains(EnumOrtTalepIslem.PROJE_BELIRLE)) {
+        if (tipi != EnumOrtTalepTuru.UCRETLI && actions.contains(EnumOrtTalepIslem.PROJE_BELIRLE)) {
             return EnumOrtTalepIslem.PROJE_BELIRLE;
         }
         return actions.iterator().next();

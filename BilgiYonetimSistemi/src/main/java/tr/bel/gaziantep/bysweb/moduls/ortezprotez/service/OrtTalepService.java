@@ -82,8 +82,8 @@ public class OrtTalepService extends AbstractService<OrtTalep> {
         }
         // Talep tipi (Ücretli / Proje Kapsamında) değerlendirme öncesi kararıdır;
         // kaydedilmezse workflow yanlış dalı (Proje Belirle) seçer.
-        if (talep.getTalepTipi() != null) {
-            mevcut.setTalepTipi(talep.getTalepTipi());
+        if (talep.getTalepTuru() != null) {
+            mevcut.setTalepTuru(talep.getTalepTuru());
         }
         mevcut.setAciklama(talep.getAciklama());
         edit(mevcut);
@@ -105,6 +105,7 @@ public class OrtTalepService extends AbstractService<OrtTalep> {
         talep.setTalepNo(mevcut.getTalepNo());
         talep.setDurum(mevcut.getDurum());
         talep.setTalepTarihi(mevcut.getTalepTarihi());
+        talep.setTalepTuru(mevcut.getTalepTuru());
         talep.setTalepTipi(mevcut.getTalepTipi());
         talep.setOrtKisi(mevcut.getOrtKisi());
         edit(talep);

@@ -9,7 +9,7 @@ import tr.bel.gaziantep.bysweb.core.enums.BaseEnum;
  * @since 24.11.2026 15:37
  */
 @Getter
-public enum EnumOrtTalepTipi implements BaseEnum {
+public enum EnumOrtTalepTuru implements BaseEnum {
 
     ON_GORUSME("Ön Görüşme"),
     UCRETLI("Ücretli"),
@@ -18,7 +18,7 @@ public enum EnumOrtTalepTipi implements BaseEnum {
 
     private final String label;
 
-    EnumOrtTalepTipi(String label) {
+    EnumOrtTalepTuru(String label) {
         this.label = label;
     }
 

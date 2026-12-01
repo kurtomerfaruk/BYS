@@ -34,14 +34,24 @@
                       mask="true" monthNavigator="true" yearNavigator="true" showButtonBar="true"
                       showIcon="true" showOnFocus="false"/>
 
+        <p:outputLabel value="#{messages.talepTuruLabel}" for="@next"/>
+        <p:selectOneMenu id="talepTuru" value="#{ortTalepController.selected.talepTuru}"
+                         required="true" converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+            <f:selectItems value="#{enumOrtTalepTuru.ALL_VALUES}"
+                           var="talepTuru"
+                           itemLabel="#{talepTuru.displayValue}"
+                           itemValue="#{talepTuru}"/>
+        </p:selectOneMenu>
+
         <p:outputLabel value="#{messages.talepTipiLabel}" for="@next"/>
         <p:selectOneMenu id="talepTipi" value="#{ortTalepController.selected.talepTipi}"
                          required="true" converter="omnifaces.SelectItemsConverter">
             <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
-            <f:selectItems value="#{enumOrtTalepTipi.ALL_VALUES}"
-                           var="talepTipi"
-                           itemLabel="#{talepTipi.displayValue}"
-                           itemValue="#{talepTipi}"/>
+            <f:selectItems value="#{enumTalepTipi.ALL_VALUES}"
+                           var="talepTipis"
+                           itemLabel="#{talepTipis.displayValue}"
+                           itemValue="#{talepTipis}"/>
         </p:selectOneMenu>
 
         <p:outputLabel value="#{messages.durumLabel}" for="@next"/>
@@ -67,25 +77,25 @@
         <!--                           itemValue="#{personel}"/>-->
         <!--        </p:selectOneMenu>-->
 
-        <p:outputLabel value="#{messages.projeLabel}" for="@next"/>
-        <p:selectOneMenu id="ortProje" value="#{ortTalepController.selected.ortProje}" filter="true"
-                         converter="omnifaces.SelectItemsConverter">
-            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
-            <f:selectItems value="#{ortProjeController.items}"
-                           var="proje"
-                           itemLabel="#{proje.tanim}"
-                           itemValue="#{proje}"/>
-        </p:selectOneMenu>
+        <!--        <p:outputLabel value="#{messages.projeLabel}" for="@next"/>-->
+        <!--        <p:selectOneMenu id="ortProje" value="#{ortTalepController.selected.ortProje}" filter="true"-->
+        <!--                         converter="omnifaces.SelectItemsConverter">-->
+        <!--            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>-->
+        <!--            <f:selectItems value="#{ortProjeController.items}"-->
+        <!--                           var="proje"-->
+        <!--                           itemLabel="#{proje.tanim}"-->
+        <!--                           itemValue="#{proje}"/>-->
+        <!--        </p:selectOneMenu>-->
 
-        <p:outputLabel value="#{messages.sutKoduLabel}" for="@next"/>
-        <p:selectOneMenu id="ortSutKodu" value="#{ortTalepController.selected.ortSutKodu}" filter="true"
-                         converter="omnifaces.SelectItemsConverter">
-            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
-            <f:selectItems value="#{ortSutKoduController.items}"
-                           var="sutKoduItem"
-                           itemLabel="#{sutKoduItem.tanim}"
-                           itemValue="#{sutKoduItem}"/>
-        </p:selectOneMenu>
+        <!--        <p:outputLabel value="#{messages.sutKoduLabel}" for="@next"/>-->
+        <!--        <p:selectOneMenu id="ortSutKodu" value="#{ortTalepController.selected.ortSutKodu}" filter="true"-->
+        <!--                         converter="omnifaces.SelectItemsConverter">-->
+        <!--            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>-->
+        <!--            <f:selectItems value="#{ortSutKoduController.items}"-->
+        <!--                           var="sutKoduItem"-->
+        <!--                           itemLabel="#{sutKoduItem.tanim}"-->
+        <!--                           itemValue="#{sutKoduItem}"/>-->
+        <!--        </p:selectOneMenu>-->
 
         <p:outputLabel value="#{messages.aciklamaLabel}" for="@next"/>
         <p:inputTextarea rows="4" id="aciklama" value="#{ortTalepController.selected.aciklama}"

@@ -6,8 +6,9 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Nationalized;
 import tr.bel.gaziantep.bysweb.core.entity.BaseEntity;
+import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlTalepTipi;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepDurumu;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTipi;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTuru;
 
 import java.io.Serial;
 import java.time.LocalDateTime;
@@ -44,8 +45,12 @@ public class OrtTalep extends BaseEntity {
     private OrtKisi ortKisi;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "TALEP_TURU")
+    private EnumOrtTalepTuru talepTuru;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "TALEP_TIPI")
-    private EnumOrtTalepTipi talepTipi;
+    private EnumGnlTalepTipi talepTipi;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "DURUM")

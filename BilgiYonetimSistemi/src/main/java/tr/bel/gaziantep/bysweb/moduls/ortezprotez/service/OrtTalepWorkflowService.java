@@ -83,7 +83,7 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
         // Ücretli talepte proje seçimi sadece bilgi ekler; ödeme akışı
         // (fiyat -> sözleşme -> ödeme -> dekont) kesilmez.
         boolean sadeceProjeBilgisi = action == EnumOrtTalepIslem.PROJE_BELIRLE
-                && talep.getTalepTipi() == EnumOrtTalepTipi.UCRETLI;
+                && talep.getTalepTuru() == EnumOrtTalepTuru.UCRETLI;
         EnumOrtTalepDurumu yeniDurum = sadeceProjeBilgisi ? eskiDurum : action.getTargetStatus();
         talep.setDurum(yeniDurum);
         em.merge(talep);
@@ -595,12 +595,12 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 }
             }
             case UCRET_BELIRLE -> {
-                if (talep.getTalepTipi() == EnumOrtTalepTipi.PROJE_KAPSAMINDA) {
+                if (talep.getTalepTuru() == EnumOrtTalepTuru.PROJE_KAPSAMINDA) {
                     throw new IllegalArgumentException("Proje kapsamındaki taleplerde ücret belirlenemez.");
                 }
                 // Ön görüşme/ücretsiz talep, ücret belirlendiğinde ücretliye geçer.
-                if (talep.getTalepTipi() != EnumOrtTalepTipi.UCRETLI) {
-                    talep.setTalepTipi(EnumOrtTalepTipi.UCRETLI);
+                if (talep.getTalepTuru() != EnumOrtTalepTuru.UCRETLI) {
+                    talep.setTalepTuru(EnumOrtTalepTuru.UCRETLI);
                 }
             }
             case PROJE_BELIRLE -> {
@@ -609,9 +609,9 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 }
                 // Ücretli talep projeye dahil olabilir veya olmayabilir. Proje
                 // bilgisi eklenir; talep tipi ve ücret akışı değiştirilmez.
-                if (talep.getTalepTipi() != EnumOrtTalepTipi.UCRETLI
-                        && talep.getTalepTipi() != EnumOrtTalepTipi.PROJE_KAPSAMINDA) {
-                    talep.setTalepTipi(EnumOrtTalepTipi.PROJE_KAPSAMINDA);
+                if (talep.getTalepTuru() != EnumOrtTalepTuru.UCRETLI
+                        && talep.getTalepTuru() != EnumOrtTalepTuru.PROJE_KAPSAMINDA) {
+                    talep.setTalepTuru(EnumOrtTalepTuru.PROJE_KAPSAMINDA);
                 }
             }
             case SOZLESME_IMZALA -> {

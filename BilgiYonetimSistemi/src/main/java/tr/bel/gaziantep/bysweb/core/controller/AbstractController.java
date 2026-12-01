@@ -112,7 +112,6 @@ public abstract class AbstractController<T> implements Serializable {
         this.itemClass = itemClass;
     }
 
-
     public Class<T> getItemClass() {
         return itemClass;
     }
@@ -192,7 +191,6 @@ public abstract class AbstractController<T> implements Serializable {
         return lazyItems;
     }
 
-
     public ExcelOptions getExcelOpt() {
         if (excelOpt == null) {
             excelOpt = new ExcelOptions();
@@ -234,11 +232,9 @@ public abstract class AbstractController<T> implements Serializable {
         return "";
     }
 
-
     public Object getExtraColumnValue(Object item, Object column) {
         return null;
     }
-
 
     public void save(ActionEvent event) {
         String msg = FacesUtil.message(Constants.KAYIT_GUNCELLENDI);
@@ -455,7 +451,6 @@ public abstract class AbstractController<T> implements Serializable {
             throw ex;
         }
     }
-
 
     public void saveColumns() {
         if (kullaniciKolons != null && !kullaniciKolons.isEmpty()) {

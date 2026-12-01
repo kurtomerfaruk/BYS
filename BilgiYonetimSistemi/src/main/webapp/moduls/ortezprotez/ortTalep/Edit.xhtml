@@ -31,14 +31,24 @@
             <f:convertDateTime pattern="#{messages.tarihSaatFormat}" type="localDateTime"/>
         </p:inputText>
 
+        <p:outputLabel value="#{messages.talepTuruLabel}" for="@next"/>
+        <p:selectOneMenu id="talepTuru" value="#{ortTalepController.selected.talepTuru}"
+                         required="true" converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+            <f:selectItems value="#{enumOrtTalepTuru.ALL_VALUES}"
+                           var="talepTuru"
+                           itemLabel="#{talepTuru.displayValue}"
+                           itemValue="#{talepTuru}"/>
+        </p:selectOneMenu>
+
         <p:outputLabel value="#{messages.talepTipiLabel}" for="@next"/>
         <p:selectOneMenu id="talepTipi" value="#{ortTalepController.selected.talepTipi}"
                          required="true" converter="omnifaces.SelectItemsConverter">
             <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
-            <f:selectItems value="#{enumOrtTalepTipi.ALL_VALUES}"
-                           var="talepTipi"
-                           itemLabel="#{talepTipi.displayValue}"
-                           itemValue="#{talepTipi}"/>
+            <f:selectItems value="#{enumTalepTipi.ALL_VALUES}"
+                           var="talepTipis"
+                           itemLabel="#{talepTipis.displayValue}"
+                           itemValue="#{talepTipis}"/>
         </p:selectOneMenu>
 
         <p:outputLabel value="#{messages.durumLabel}" for="@next"/>
