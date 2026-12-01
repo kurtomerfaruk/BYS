@@ -394,7 +394,7 @@
                     </button>
                     <button type="button" class="otd-tab" onclick="otdTab('belge',this)">
                         <h:outputText value="#{messages.belgelerLabel}"/>
-                        <span class="cnt">0</span>
+                        <span class="cnt">#{ortTalepBelgeController.belgeler.size()}</span>
                     </button>
                     <button type="button" class="otd-tab" onclick="otdTab('malzeme',this)">
                         <h:outputText value="#{messages.malzemeText}"/>

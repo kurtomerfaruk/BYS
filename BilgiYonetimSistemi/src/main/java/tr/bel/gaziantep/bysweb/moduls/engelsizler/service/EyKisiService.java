@@ -50,13 +50,13 @@ public class EyKisiService extends AbstractService<EyKisi> {
     }
 
     public List<String> findByTcKimlikNoList(List<String> tcList) {
-        return getEntityManager().createNamedQuery("EyKisi.findByKisiTcKimlikNoList",String.class).setParameter("tcList", tcList).getResultList();
+        return getEntityManager().createNamedQuery("EyKisi.findByKisiTcKimlikNoList", String.class).setParameter("tcList", tcList).getResultList();
     }
 
     public List<EyKisi> findByAddress(int recordCount) {
         Random random = new Random();
         int first = random.nextInt(recordCount);
-        return getEntityManager().createNamedQuery("EyKisi.findByAdress",EyKisi.class).setFirstResult(first).setMaxResults(recordCount).getResultList();
+        return getEntityManager().createNamedQuery("EyKisi.findByAdress", EyKisi.class).setFirstResult(first).setMaxResults(recordCount).getResultList();
     }
 
     public List<GnlKisi> getTcList(int recordCount) {
@@ -95,7 +95,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
 
         eyKisi = processAllUpdates(eyKisi, engelGrubus, faydalandigiHakList, maddeKullanimis, aileninGelirKaynagis, yardimAlinanYerlers, yardimTurus,
-                kullandigiCihazs,hastalikList);
+                kullandigiCihazs, hastalikList);
         if (eyKisi.getAnketDurumu().equals(EnumEyAnketDurumu.ANKET_YAPILDI) || eyKisi.getAnketDurumu().equals(EnumEyAnketDurumu.ANKET_YAPILMADI)) {
             eyKisi.setAnketBaslangicTarihi(LocalDateTime.now());
             eyKisi.setAnketBitisTarihi(LocalDateTime.now());
@@ -103,7 +103,12 @@ public class EyKisiService extends AbstractService<EyKisi> {
             assert kullanici != null;
             eyKisi.setAnketiYapanGnlpersonel(kullanici.getGnlPersonel());
         }
-        edit(eyKisi);
+        if (eyKisi.getId() == null) {
+            create(eyKisi);
+        } else {
+            edit(eyKisi);
+        }
+
     }
 
     public EyKisi processAllUpdates(EyKisi eyKisi,
@@ -420,7 +425,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
     public EyKisi findByTcKimlikNo(String tcKimlikNo) {
         return getEntityManager()
-                .createNamedQuery("EyKisi.findByKisiTcKimlikNo",EyKisi.class)
+                .createNamedQuery("EyKisi.findByKisiTcKimlikNo", EyKisi.class)
                 .setParameter("tcKimlikNo", tcKimlikNo)
                 .getResultList()
                 .stream()
@@ -430,7 +435,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
     public EyKisi findByKisi(GnlKisi gnlKisi) {
         return getEntityManager()
-                .createNamedQuery("EyKisi.findByKisi",EyKisi.class)
+                .createNamedQuery("EyKisi.findByKisi", EyKisi.class)
                 .setParameter("gnlKisi", gnlKisi)
                 .getResultList()
                 .stream()
@@ -440,7 +445,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
     public List<EyKisi> findByKisiList(GnlKisi kisi) {
         return getEntityManager()
-                .createNamedQuery("EyKisi.findByKisi",EyKisi.class)
+                .createNamedQuery("EyKisi.findByKisi", EyKisi.class)
                 .setParameter("gnlKisi", kisi)
                 .getResultList();
     }
@@ -535,8 +540,9 @@ public class EyKisiService extends AbstractService<EyKisi> {
 //                       List<EnumGnlYardimAlinanYerler> yardimAlinanYerlers,
 //                       List<EnumGnlYardimTuru> yardimTurus,
 //                       List<EnumEyKullandigiCihaz> kullandigiCihazs) {
-////       eyKisi =  checkKisiEngelGrubu(eyKisi,engelGrubus);
-////       eyKisi = checkGnlKisiFaydalandigiHak(eyKisi,faydalandigiHakList);
+
+    /// /       eyKisi =  checkKisiEngelGrubu(eyKisi,engelGrubus);
+    /// /       eyKisi = checkGnlKisiFaydalandigiHak(eyKisi,faydalandigiHakList);
 //        updateKisiEngelGrubu(eyKisi, engelGrubus);
 //        updateFaydalandigiHaklar(eyKisi, faydalandigiHakList);
 //        edit(eyKisi);
@@ -648,7 +654,6 @@ public class EyKisiService extends AbstractService<EyKisi> {
 //        eyKisi.setEyKisiEngelGrubuList(eyKisiEngelgrubus);
 //        return eyKisi;
 //    }
-
     public PageResponse<EyKisiDTO> findAll(int page, int size) {
         TypedQuery<EyKisi> query = em.createQuery(
                 "SELECT p FROM EyKisi p " +
@@ -685,7 +690,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
             List<EyTalepDTO> talepList = new ArrayList<>();
             for (EyTalep eyTalep : eyKisi.getEyTalepList()) {
-                if(!eyTalep.isAktif()) continue;
+                if (!eyTalep.isAktif()) continue;
                 EyTalepDTO eyTalepDto = EyTalepDTO.builder()
                         .konu(eyTalep.getEyTalepKonu().getTanim())
                         .tarih(eyTalep.getTarih())
@@ -701,7 +706,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
             List<String> engelGrubus = new ArrayList<>();
             for (EyKisiEngelGrubu eyKisiEngelGrubu : eyKisi.getEyKisiEngelGrubuList()) {
-                if(!eyKisiEngelGrubu.isAktif() || !eyKisiEngelGrubu.isSecili()) continue;
+                if (!eyKisiEngelGrubu.isAktif() || !eyKisiEngelGrubu.isSecili()) continue;
                 engelGrubus.add(eyKisiEngelGrubu.getEyEngelGrubu().getTanim());
             }
             dto.setEngelGrubu(engelGrubus);
@@ -710,7 +715,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
 
             List<String> maddeKullanimis = new ArrayList<>();
             for (EyKisiMaddeKullanimi maddeKullanimi : eyKisi.getEyKisiMaddeKullanimiList()) {
-                if(!maddeKullanimi.isAktif() || !maddeKullanimi.isSecili()) continue;
+                if (!maddeKullanimi.isAktif() || !maddeKullanimi.isSecili()) continue;
                 maddeKullanimis.add(maddeKullanimi.getTanim().getDisplayValue());
             }
             dto.setMaddeKullanimi(maddeKullanimis);
@@ -721,7 +726,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
                     eyKisi).getResultList();
             List<EyCihazTeslimiDTO> cihazTeslimiList = new ArrayList<>();
             for (EyAracCihazTeslimi cihazTeslimi : eyAracCihazTeslimiList) {
-                EyCihazTeslimiDTO cihazTeslimiDTO =EyCihazTeslimiDTO.builder()
+                EyCihazTeslimiDTO cihazTeslimiDTO = EyCihazTeslimiDTO.builder()
                         .arac(cihazTeslimi.getEyArac().getTanim())
                         .aciklama(cihazTeslimi.getAciklama())
                         .verilisTarihi(cihazTeslimi.getVerilisTarihi())

@@ -120,10 +120,11 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 .gnlIl(new GnlIl())
                 .gnlIlce(new GnlIlce())
                 .gnlMahalle(new GnlMahalle())
+                .kisiAileBilgi(new GnlKisiAileBilgi())
                 .eklemeYeri(EnumModul.ORTEZ_PROTEZ).build();
-        GnlKisiAileBilgi aileBilgi = new GnlKisiAileBilgi();
-        aileBilgi.setGnlKisi(kisi);
-        kisi.setKisiAileBilgi(aileBilgi);
+//        GnlKisiAileBilgi aileBilgi = new GnlKisiAileBilgi();
+//        aileBilgi.setGnlKisi(kisi);
+//        kisi.setKisiAileBilgi(aileBilgi);
         newItem.setGnlKisi(kisi);
         clearList();
         return newItem;

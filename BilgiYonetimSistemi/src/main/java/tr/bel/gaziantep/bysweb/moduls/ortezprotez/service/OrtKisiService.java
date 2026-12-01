@@ -132,7 +132,12 @@ public class OrtKisiService extends AbstractService<OrtKisi> {
         ortKisi = checkGnlKisiYardimAlinanYerler(ortKisi, yardimAlinanYerlers);
         ortKisi = checkGnlKisiYardimTuru(ortKisi, yardimTurus);
 
-        edit(ortKisi);
+        if (ortKisi.getId() == null) {
+            create(ortKisi);
+        } else {
+            edit(ortKisi);
+        }
+
 
         if (!ortKisi.isEngelli()) {
             return;
