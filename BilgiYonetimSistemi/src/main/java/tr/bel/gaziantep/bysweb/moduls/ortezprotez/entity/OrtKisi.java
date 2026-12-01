@@ -96,11 +96,6 @@ public class OrtKisi extends BaseEntity {
     @Builder.Default
     private List<OrtKisiKullandigiCihaz> ortKisiKullandigiCihazList = new ArrayList<>();
 
-    @OneToMany(mappedBy = "ortKisi", fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @SQLRestriction("AKTIF=true")
-    @Builder.Default
-    private List<OrtKisiProtezAmputeSeviye> ortKisiProtezAmputeSeviyeList = new ArrayList<>();
-
     @Override
     public int hashCode() {
         int hash = 0;
