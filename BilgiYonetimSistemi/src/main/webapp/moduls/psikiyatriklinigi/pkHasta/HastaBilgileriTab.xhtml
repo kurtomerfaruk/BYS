@@ -96,21 +96,21 @@
                  title="#{messages.mahalleText}" readonly="true"
                  styleClass="tcUpdate"/>
 
-    <p:outputLabel value="#{messages.ailenizGocIleMiGeldiLabel}" for="@next"/>
-    <h:panelGroup>
-        <p:selectOneMenu value="#{pkHastaController.selected.aileGocIleGeldi}"
-                         converter="omnifaces.SelectItemsConverter">
-            <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
-            <f:selectItems value="#{enumEvetHayir.ALL_VALUES}"
-                           var="evethayir"
-                           itemLabel="#{evethayir.displayValue}"
-                           itemValue="#{evethayir}"/>
-            <p:ajax event="change" update="aileGocIleGeldiAciklama"/>
-        </p:selectOneMenu>
-        <p:inputText id="aileGocIleGeldiAciklama" value="#{pkHastaController.selected.aileGocIleGeldiAciklama}"
-                     required="#{pkHastaController.selected.aileGocIleGeldi eq 'EVET'}"
-                     disabled="#{pkHastaController.selected.aileGocIleGeldi ne 'EVET'}"/>
-    </h:panelGroup>
+    <!--    <p:outputLabel value="#{messages.ailenizGocIleMiGeldiLabel}" for="@next"/>-->
+    <!--    <h:panelGroup>-->
+    <!--        <p:selectOneMenu value="#{pkHastaController.selected.aileGocIleGeldi}"-->
+    <!--                         converter="omnifaces.SelectItemsConverter">-->
+    <!--            <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>-->
+    <!--            <f:selectItems value="#{enumEvetHayir.ALL_VALUES}"-->
+    <!--                           var="evethayir"-->
+    <!--                           itemLabel="#{evethayir.displayValue}"-->
+    <!--                           itemValue="#{evethayir}"/>-->
+    <!--            <p:ajax event="change" update="aileGocIleGeldiAciklama"/>-->
+    <!--        </p:selectOneMenu>-->
+    <!--        <p:inputText id="aileGocIleGeldiAciklama" value="#{pkHastaController.selected.aileGocIleGeldiAciklama}"-->
+    <!--                     required="#{pkHastaController.selected.aileGocIleGeldi eq 'EVET'}"-->
+    <!--                     disabled="#{pkHastaController.selected.aileGocIleGeldi ne 'EVET'}"/>-->
+    <!--    </h:panelGroup>-->
 
     <p:outputLabel value="#{messages.siniftaKalmaLabel}" for="@next"/>
     <p:selectOneMenu value="#{pkHastaController.selected.siniftaKalma}"
@@ -317,6 +317,15 @@
     <p:outputLabel value="#{messages.maddeKullanimMiktariVeYontemiLabel}" for="@next"/>
     <p:inputTextarea value="#{pkHastaController.selected.maddeKullanimMiktariVeYontemi}" rows="4" autoResize="false"
                      styleClass="w-100"/>
+
+    <p:outputLabel value="#{messages.maddeIlkKullanimLabel}" for="@next"/>
+    <p:inputText value="#{pkHastaController.selected.maddeIlkKullanim}" title="#{messages.maddeIlkKullanimText}" size="50" maxlength="200"/>
+
+    <p:outputLabel value="#{messages.maddeKullanimSikligiLabel}" for="@next"/>
+    <p:inputText value="#{pkHastaController.selected.maddeKullanimSikligi}" title="#{messages.maddeKullanimSikligiText}" size="50" maxlength="200"/>
+
+    <p:outputLabel value="#{messages.maddeSonKullanimLabel}" for="@next"/>
+    <p:inputText value="#{pkHastaController.selected.maddeSonKullanim}" title="#{messages.maddeSonKullanimText}" size="50" maxlength="200"/>
 
     <p:outputLabel value="#{messages.yoksunlukEntoksikasyonRemisyonLabel}" for="@next"/>
     <p:inputTextarea value="#{pkHastaController.selected.yoksunlukEntoksikasyonRemisyon}" rows="4" autoResize="false"
