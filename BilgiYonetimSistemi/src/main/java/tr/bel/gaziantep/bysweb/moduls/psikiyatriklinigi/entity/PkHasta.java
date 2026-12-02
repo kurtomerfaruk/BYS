@@ -162,6 +162,21 @@ public class PkHasta extends BaseEntity {
     @Column(name = "MADDE_KULLANIM_MIKTARI_VE_YONTEMI")
     private String maddeKullanimMiktariVeYontemi;
 
+    @Size(max = 200)
+    @Nationalized
+    @Column(name = "MADDE_ILK_KULLANIM", length = 200)
+    private String maddeIlkKullanim;
+
+    @Size(max = 200)
+    @Nationalized
+    @Column(name = "MADDE_KULLANIM_SIKLIGI", length = 200)
+    private String maddeKullanimSikligi;
+
+    @Size(max = 200)
+    @Nationalized
+    @Column(name = "MADDE_SON_KULLANIM", length = 200)
+    private String maddeSonKullanim;
+
     @Nationalized
     @Lob
     @Column(name = "YOKSUNLUK_ENTOKSIKASYON_REMISYON")

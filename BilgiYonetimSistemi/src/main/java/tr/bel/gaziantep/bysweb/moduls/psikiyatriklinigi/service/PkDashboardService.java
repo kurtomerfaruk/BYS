@@ -76,14 +76,14 @@ public class PkDashboardService implements java.io.Serializable {
                 .getSingleResult();
     }
 
-    public long aktifDanisanSayisi() {
-        checkDashboardPermission();
-        return em.createQuery(
-                        "SELECT COUNT(t) FROM PkHastaTedaviSekli t " +
-                                "WHERE t.aktif = true AND t.taburcuTarihi IS NULL",
-                        Long.class)
-                .getSingleResult();
-    }
+//    public long aktifDanisanSayisi() {
+//        checkDashboardPermission();
+//        return em.createQuery(
+//                        "SELECT COUNT(t) FROM PkHastaTedaviSekli t " +
+//                                "WHERE t.aktif = true AND t.taburcuTarihi IS NULL",
+//                        Long.class)
+//                .getSingleResult();
+//    }
 
     public long bugunYeniBasvuruSayisi() {
         checkDashboardPermission();

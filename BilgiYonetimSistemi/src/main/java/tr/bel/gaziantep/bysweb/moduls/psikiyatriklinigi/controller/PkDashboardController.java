@@ -50,7 +50,7 @@ public class PkDashboardController implements java.io.Serializable {
     @Getter
     @Setter
     private long toplamDanisan;
-    @Getter @Setter private long aktifDanisan;
+    //    @Getter @Setter private long aktifDanisan;
     @Getter @Setter private long bugunYeniBasvuru;
     @Getter @Setter private long buAyYeniBasvuru;
     @Getter @Setter private long bugunGorusme;
@@ -88,7 +88,7 @@ public class PkDashboardController implements java.io.Serializable {
             pkDashboardService.checkDashboardPermission();
 
             toplamDanisan = pkDashboardService.toplamDanisanSayisi();
-            aktifDanisan = pkDashboardService.aktifDanisanSayisi();
+//            aktifDanisan = pkDashboardService.aktifDanisanSayisi();
             bugunYeniBasvuru = pkDashboardService.bugunYeniBasvuruSayisi();
             buAyYeniBasvuru = pkDashboardService.buAyYeniBasvuruSayisi();
             bugunGorusme = pkDashboardService.bugunGorusmeSayisi();
