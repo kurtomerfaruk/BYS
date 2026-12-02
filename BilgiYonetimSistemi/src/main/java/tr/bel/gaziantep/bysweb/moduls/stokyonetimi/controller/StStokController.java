@@ -37,7 +37,7 @@ public class StStokController extends AbstractController<StStok> {
     private static final String TOPLAM_KOLON = "__TOPLAM__";
 
     @Inject
-    private StStokService stStokService;
+    private StStokService service;
     @Inject
     private StStokBarkodService stStokBarkodService;
     @Inject
@@ -261,8 +261,8 @@ public class StStokController extends AbstractController<StStok> {
         StStok newItem = super.prepareCreate(event);
         barkod = new StStokBarkod();
         barkod.setBarkod(getNextBarkodForSelected(newItem));
-        newItem.setMalzemeKodu(stStokService.getNextMalzemeKodu());
-        newItem.setStokKodu(stStokService.getNextStokKodu());
+        newItem.setMalzemeKodu(service.getNextMalzemeKodu());
+        newItem.setStokKodu(service.getNextStokKodu());
         return newItem;
     }
 
@@ -280,7 +280,7 @@ public class StStokController extends AbstractController<StStok> {
         if (!StringUtil.isBlank(malzemeKodu)) {
             malzemeKodu = malzemeKodu.trim();
             selected.setMalzemeKodu(malzemeKodu);
-            StStok existing = stStokService.findByMalzemeKodu(malzemeKodu);
+            StStok existing = service.findByMalzemeKodu(malzemeKodu);
             if (existing != null && !Objects.equals(existing.getId(), selected.getId())) {
                 FacesUtil.addErrorMessage("Bu malzeme koduna ait zaten bir stok kaydı bulunmaktadır.");
                 return true;
@@ -291,7 +291,7 @@ public class StStokController extends AbstractController<StStok> {
         if (!StringUtil.isBlank(stokKodu)) {
             stokKodu = stokKodu.trim();
             selected.setStokKodu(stokKodu);
-            StStok existing = stStokService.findByStokKodu(stokKodu);
+            StStok existing = service.findByStokKodu(stokKodu);
             if (existing != null && !Objects.equals(existing.getId(), selected.getId())) {
                 FacesUtil.addErrorMessage("Bu stok koduna ait zaten bir stok kaydı bulunmaktadır.");
                 return true;
@@ -335,14 +335,14 @@ public class StStokController extends AbstractController<StStok> {
         if (getSelected() == null) {
             return;
         }
-        getSelected().setMalzemeKodu(stStokService.getNextMalzemeKodu());
+        getSelected().setMalzemeKodu(service.getNextMalzemeKodu());
     }
 
     public void generateStokKodu() {
         if (getSelected() == null) {
             return;
         }
-        getSelected().setStokKodu(stStokService.getNextStokKodu());
+        getSelected().setStokKodu(service.getNextStokKodu());
     }
 
 
@@ -431,6 +431,10 @@ public class StStokController extends AbstractController<StStok> {
         stok.setKdvOrani(oldStok.getKdvOrani());
         stok.setMarka(oldStok.getMarka());
         this.setSelected(stok);
+    }
+
+    public List<StStok> completeStok(String query) {
+        return service.findByMalzemeKoduByStokKoduByStokAdi(query);
     }
 }
 

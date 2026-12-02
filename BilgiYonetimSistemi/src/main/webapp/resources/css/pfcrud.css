@@ -316,3 +316,7 @@ body .ui-dialog {
     padding-right: .25rem !important;
     padding-left: .25rem !important;
 }
+
+.w-autocomplete {
+    width: calc(100% - 129px) !important;
+}

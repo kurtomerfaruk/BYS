@@ -1,0 +1,47 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:composite="jakarta.faces.composite"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+>
+
+<composite:interface>
+    <composite:attribute name="var" required="false" default="stok"/>
+    <composite:attribute name="value" required="true"/>
+    <composite:attribute name="scrollHeight" required="false" default="250"/>
+    <composite:clientBehavior name="itemSelect" event="itemSelect" targets="#{cc.attrs.id}"/>
+    <composite:attribute name="placeHolder" required="false" default="Kod veya ad yazın..."/>
+
+</composite:interface>
+
+<composite:implementation>
+    <h:panelGroup>
+        <div class="ui-inputgroup" style="display:flex;align-items:stretch;">
+            <p:autoComplete id="#{cc.attrs.id}"
+                            value="#{cc.attrs.value}"
+                            completeMethod="#{stStokController.completeStok}"
+                            var="#{cc.attrs.var}"
+                            itemLabel="#{stok.malzemeKodu}-#{stok.stokAdi}"
+                            itemValue="#{stok}"
+                            converter="#{stokConverter}"
+                            forceSelection="true"
+                            placeholder="#{cc.attrs.placeHolder}"
+                            scrollHeight="#{cc.attrs.scrollHeight}"
+                            styleClass="flex-grow-1 autocomplete-stok"
+                            inputStyleClass="w-100 w-autocomplete"
+                            panelStyleClass="autocomplete-class"
+                            dropdown="true">
+                <composite:insertChildren/>
+                <composite:insertFacet name="itemtip"/>
+            </p:autoComplete>
+
+        </div>
+    </h:panelGroup>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var column = $(".autocomplete-stok");
+            $(".autocomplete-class").width(column.width());
+        })
+    </script>
+</composite:implementation>
+</html>

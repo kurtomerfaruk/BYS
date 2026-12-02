@@ -387,5 +387,17 @@ public class StStokService extends AbstractService<StStok> {
             return code;
         }
     }
+
+    public List<StStok> findByMalzemeKoduByStokKoduByStokAdi(String query) {
+        return getEntityManager().createQuery("SELECT s FROM StStok s WHERE s.aktif=true " +
+                        "OR s.malzemeKodu LIKE :malzemeKodu " +
+                        "OR s.stokKodu LIKE :stokKodu " +
+                        "OR s.stokAdi LIKE :stokAdi " +
+                        "ORDER BY s.stokAdi ASC", StStok.class)
+                .setParameter("malzemeKodu", "%" + query + "%")
+                .setParameter("stokKodu", "%" + query + "%")
+                .setParameter("stokAdi", "%" + query + "%")
+                .getResultList();
+    }
 }
 
