@@ -36,6 +36,15 @@ public class OrtTalepBelge extends BaseEntity {
     @JoinColumn(name = "ORTTALEP_ID")
     private OrtTalep ortTalep;
 
+    /**
+     * Malzeme istem belgesi gibi belgelere bağlı malzeme talebi (opsiyonel).
+     * Reddedilen malzeme talebinin yerine yeni talep açıldığında belgenin
+     * hangi talep kalemlerine ait olduğu bu alan üzerinden izlenir.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ORTMALZEME_TALEP_ID")
+    private OrtMalzemeTalep ortMalzemeTalep;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "BELGE_TURU")
     private EnumOrtBelgeTuru belgeTuru;

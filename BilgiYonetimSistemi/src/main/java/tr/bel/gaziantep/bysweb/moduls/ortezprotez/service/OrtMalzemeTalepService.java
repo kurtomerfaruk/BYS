@@ -45,6 +45,8 @@ public class OrtMalzemeTalepService extends AbstractService<OrtMalzemeTalep> {
     private StStokBakiyeService bakiyeService;
     @Inject
     private StStokHareketService stokHareketService;
+    @Inject
+    private OrtTalepBelgeService ortTalepBelgeService;
 
     public OrtMalzemeTalepService() {
         super(OrtMalzemeTalep.class);
@@ -67,6 +69,21 @@ public class OrtMalzemeTalepService extends AbstractService<OrtMalzemeTalep> {
                         OrtMalzemeTalep.class)
                 .setParameter("talepId", talep.getId())
                 .getResultList();
+    }
+
+    /**
+     * Talep için en son bekleyen (onay sürecinde olan) malzeme talebi.
+     * İstem belgesi yükleme/çıktı ekranlarında kullanılır.
+     */
+    public OrtMalzemeTalep findBekleyenByTalep(OrtTalep talep) {
+        if (talep == null || talep.getId() == null) {
+            return null;
+        }
+        List<OrtMalzemeTalep> talepler = findByTalep(talep);
+        return talepler.stream()
+                .filter(m -> m.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR)
+                .findFirst()
+                .orElse(talepler.isEmpty() ? null : talepler.get(0));
     }
 
     /**
@@ -121,6 +138,8 @@ public class OrtMalzemeTalepService extends AbstractService<OrtMalzemeTalep> {
     /**
      * Depo yöneticisi onayı: her kalem için müsait stok kontrolü yapılır ve rezerve edilir.
      * Yetki kontrolü servis katmanında yapılır.
+     * <p>
+     * Zorunlu süreç: imzalı malzeme istem belgesi sisteme yüklenmeden onay verilmez.
      */
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void approve(Integer malzemeTalepId, SyKullanici kullanici, String aciklama) {
@@ -133,6 +152,10 @@ public class OrtMalzemeTalepService extends AbstractService<OrtMalzemeTalep> {
         }
         if (mt.getDurum() != EnumOrtMalzemeDurumu.BEKLIYOR) {
             throw new IllegalArgumentException("Sadece bekleyen malzeme talepleri onaylanabilir.");
+        }
+        if (!hasMalzemeIstekBelgesi(mt)) {
+            throw new IllegalArgumentException("Bu malzeme talebi onaylanmadan önce imzalı malzeme istem belgesi " +
+                    "sisteme yüklenmelidir. İstem belgesini oluşturup imzalattıktan sonra belge sekmesinden yükleyiniz.");
         }
 
         List<OrtMalzemeTalepDetay> detaylar = findDetails(mt);
@@ -233,6 +256,25 @@ public class OrtMalzemeTalepService extends AbstractService<OrtMalzemeTalep> {
             em.merge(d);
         }
         flush();
+    }
+
+    /**
+     * Malzeme talebi için imzalı istem belgesi yüklenmiş mi?
+     * Malzeme talebi seviyesinde (yeni kayıtlar) veya talep seviyesinde (eski kayıtlar).
+     */
+    public boolean hasMalzemeIstekBelgesi(OrtMalzemeTalep mt) {
+        if (mt == null) {
+            return false;
+        }
+        return ortTalepBelgeService.existsMalzemeIstekBelgesi(mt);
+    }
+
+    /**
+     * Depo onayına gönderilebilir mi? Bekleyen talebin istem belgesi yüklenmeli.
+     * XHTML buton kontrolü için kullanılır (guard tekrar servis katmanında da zorunlu).
+     */
+    public boolean isReadyForApproval(OrtMalzemeTalep mt) {
+        return mt != null && mt.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR && hasMalzemeIstekBelgesi(mt);
     }
 
     public List<OrtMalzemeTalepDetay> findDetails(OrtMalzemeTalep mt) {

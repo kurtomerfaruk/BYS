@@ -2,6 +2,9 @@ package tr.bel.gaziantep.bysweb.core.utils;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 /**
  * @author Omer Faruk KURT kurtomerfaruk@gmail.com
  * @version 1.0.0
@@ -74,6 +77,17 @@ public class StringUtil {
         String simpleName = parts[parts.length - 1];
 
         return simpleName.substring(0, 1).toLowerCase() + simpleName.substring(1);
+    }
+
+    public static String toTitleCase(String text) {
+        if (text == null || text.isBlank()) {
+            return text;
+        }
+
+        return Arrays.stream(text.toLowerCase(Constants.LOCALE).split(" "))
+                .map(word -> word.isEmpty() ? word :
+                        word.substring(0, 1).toUpperCase(Constants.LOCALE) + word.substring(1))
+                .collect(Collectors.joining(" "));
     }
 
 }

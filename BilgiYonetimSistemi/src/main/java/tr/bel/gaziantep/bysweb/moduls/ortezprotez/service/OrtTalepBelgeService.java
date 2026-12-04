@@ -8,6 +8,7 @@ import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtBelgeTuru;
 import tr.bel.gaziantep.bysweb.core.service.AbstractService;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.Function;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalepBelge;
 
@@ -67,12 +68,91 @@ public class OrtTalepBelgeService extends AbstractService<OrtTalepBelge> {
         return !findByTalepByType(talep, belgeTuru).isEmpty();
     }
 
+    public List<OrtTalepBelge> findByMalzemeTalep(OrtMalzemeTalep malzemeTalep) {
+        if (malzemeTalep == null || malzemeTalep.getId() == null) {
+            return List.of();
+        }
+        return getEntityManager().createQuery(
+                        "SELECT b FROM OrtTalepBelge b WHERE b.aktif=true AND b.ortMalzemeTalep.id=:malzemeTalepId " +
+                                "ORDER BY b.yuklenmeTarihi DESC",
+                        OrtTalepBelge.class)
+                .setParameter("malzemeTalepId", malzemeTalep.getId())
+                .getResultList();
+    }
+
+    public List<OrtTalepBelge> findByMalzemeTalepByType(OrtMalzemeTalep malzemeTalep, EnumOrtBelgeTuru belgeTuru) {
+        if (malzemeTalep == null || malzemeTalep.getId() == null || belgeTuru == null) {
+            return List.of();
+        }
+        return getEntityManager().createQuery(
+                        "SELECT b FROM OrtTalepBelge b WHERE b.aktif=true AND b.ortMalzemeTalep.id=:malzemeTalepId " +
+                                "AND b.belgeTuru=:tur ORDER BY b.yuklenmeTarihi DESC",
+                        OrtTalepBelge.class)
+                .setParameter("malzemeTalepId", malzemeTalep.getId())
+                .setParameter("tur", belgeTuru)
+                .getResultList();
+    }
+
+    public boolean existsByMalzemeTalep(OrtMalzemeTalep malzemeTalep, EnumOrtBelgeTuru belgeTuru) {
+        return !findByMalzemeTalepByType(malzemeTalep, belgeTuru).isEmpty();
+    }
+
+    /**
+     * Malzeme istem belgesi kontrolü: ya doğrudan bu malzeme talebine bağlı
+     * yüklenmiş olmalı ya da talep seviyesinde (malzeme talebi bağlantısı
+     * yapılmamış eski kayıtlar) yüklenmiş olmalıdır.
+     * <p>
+     * Controller katmanından detached entity gelebileceği için kayıt
+     * transaction içinde yeniden yüklenir.
+     */
+    public boolean existsMalzemeIstekBelgesi(OrtMalzemeTalep malzemeTalep) {
+        if (malzemeTalep == null || malzemeTalep.getId() == null) {
+            return false;
+        }
+        if (existsByMalzemeTalep(malzemeTalep, EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI)) {
+            return true;
+        }
+        OrtMalzemeTalep mt = getEntityManager().find(OrtMalzemeTalep.class, malzemeTalep.getId());
+        return mt != null && mt.getOrtTalep() != null
+
+                && existsByType(mt.getOrtTalep(), EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI);
+    }
+
+    /**
+     * Onay ekranı için istem belgeleri: malzeme talebine bağlı kayıtlar,
+     * yoksa talep seviyesindeki kayıtlar. Transaction içinde yüklenir.
+     */
+    public List<OrtTalepBelge> findIstekBelgeleri(OrtMalzemeTalep malzemeTalep) {
+        if (malzemeTalep == null || malzemeTalep.getId() == null) {
+            return List.of();
+        }
+        List<OrtTalepBelge> belgeler =
+                findByMalzemeTalepByType(malzemeTalep, EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI);
+        if (belgeler.isEmpty()) {
+            OrtMalzemeTalep mt = getEntityManager().find(OrtMalzemeTalep.class, malzemeTalep.getId());
+            if (mt != null && mt.getOrtTalep() != null) {
+                belgeler = findByTalepByType(mt.getOrtTalep(), EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI);
+            }
+        }
+        return belgeler;
+    }
+
     /**
      * Dosyayı diske yazar ve belge kaydını oluşturur.
      *
      * @return kaydedilen belge
      */
     public OrtTalepBelge upload(OrtTalep talep, EnumOrtBelgeTuru belgeTuru, UploadedFile file, String aciklama) {
+        return upload(talep, null, belgeTuru, file, aciklama);
+    }
+
+    /**
+     * Dosyayı diske yazar ve (varsa) malzeme talebine bağlı belge kaydı oluşturur.
+     *
+     * @return kaydedilen belge
+     */
+    public OrtTalepBelge upload(OrtTalep talep, OrtMalzemeTalep malzemeTalep, EnumOrtBelgeTuru belgeTuru,
+                                UploadedFile file, String aciklama) {
         if (talep == null || talep.getId() == null) {
             throw new IllegalArgumentException("Belge eklenecek talep bulunamadı.");
         }
@@ -115,6 +195,7 @@ public class OrtTalepBelgeService extends AbstractService<OrtTalepBelge> {
 
         OrtTalepBelge belge = OrtTalepBelge.builder()
                 .ortTalep(talep)
+                .ortMalzemeTalep(malzemeTalep)
                 .belgeTuru(belgeTuru)
                 .dosyaAdi(file.getFileName())
                 .dosyaYolu(dosyaYolu)

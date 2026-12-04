@@ -15,9 +15,11 @@ import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtBelgeTuru;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepIslem;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalepBelge;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalepOdeme;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtMalzemeTalepService;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtTalepBelgeService;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtTalepOdemeService;
 
@@ -48,6 +50,8 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
     private OrtTalepOdemeService odemeService;
     @Inject
     private OrtTalepController ortTalepController;
+    @Inject
+    private OrtMalzemeTalepService ortMalzemeTalepService;
 
     @Getter
     @Setter
@@ -92,6 +96,9 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
     /**
      * "Sıradaki İşlem" kartında gösterilecek belge türü. İşlem, belge yükleme
      * gerektiriyorsa ilgili tür döner; aksi halde null.
+     * <p>
+     * Malzeme istem belgesi zorunlu süreçtir: malzeme talebi oluşturulduğunda ve
+     * depo onayına gönderilirken yüklenmesi beklenir.
      */
     public EnumOrtBelgeTuru getRequiredBelgeTuru() {
         EnumOrtTalepIslem action = ortTalepController == null ? null : ortTalepController.getPrimaryAction();
@@ -102,6 +109,7 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
             case FORMLARI_TAMAMLA -> EnumOrtBelgeTuru.OLCU_FORMU;
             case RAPOR_AL -> EnumOrtBelgeTuru.RAPOR;
             case RECETE_AL -> EnumOrtBelgeTuru.RECETE;
+            case MALZEME_TALEP_ET, DEPO_ONAYINA_GONDER -> EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI;
             case SOZLESME_IMZALA -> EnumOrtBelgeTuru.SOZLESME;
             case ODEME_TAMAMLA -> EnumOrtBelgeTuru.DEKONT;
             case TESLIM_ET, TAMAMLA -> EnumOrtBelgeTuru.TESLIM_TUTANAGI;
@@ -111,6 +119,7 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
 
     /**
      * Gerekli belge türü için "Sıradaki İşlem" kartından otomatik yükleme.
+     * Malzeme istem belgesinde yükleme, ilgili malzeme talebine de bağlanır.
      */
     public void uploadRequired(FileUploadEvent event) {
         EnumOrtBelgeTuru tur = getRequiredBelgeTuru();
@@ -124,7 +133,11 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
             return;
         }
         try {
-            service.upload(talep, tur, event.getFile(), "İşlem: " + ortTalepController.getPrimaryAction().getDisplayValue());
+            OrtMalzemeTalep malzemeTalep = tur == EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI
+                    ? ortMalzemeTalepService.findBekleyenByTalep(talep)
+                    : null;
+            service.upload(talep, malzemeTalep, tur, event.getFile(),
+                    "İşlem: " + ortTalepController.getPrimaryAction().getDisplayValue());
             FacesUtil.successMessage(Constants.KAYIT_EKLENDI);
             loadForTalep();
         } catch (IllegalArgumentException ex) {
@@ -136,11 +149,19 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
     }
 
     /**
-     * Gerekli belge bu talep için yüklenmiş mi?
+     * Gerekli belge bu talep için yüklenmiş mi? Malzeme istem belgesi malzeme
+     * talebi seviyesinde de yüklenmiş olabilir.
      */
     public boolean isRequiredBelgeYuklendi() {
         EnumOrtBelgeTuru tur = getRequiredBelgeTuru();
-        return tur != null && service.existsByType(currentTalep(), tur);
+        if (tur == null) {
+            return false;
+        }
+        OrtTalep talep = currentTalep();
+        if (tur == EnumOrtBelgeTuru.MALZEME_ISTEM_BELGESI) {
+            return service.existsMalzemeIstekBelgesi(ortMalzemeTalepService.findBekleyenByTalep(talep));
+        }
+        return service.existsByType(talep, tur);
     }
 
     public void upload(FileUploadEvent event) {

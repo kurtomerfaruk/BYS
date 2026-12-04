@@ -291,6 +291,22 @@
                                               allowTypes="/(\.|\/)(pdf|jpe?g|png|doc|docx|xls|xlsx)$/">
                                     <p:validateFile sizeLimit="10000000"/>
                                 </p:fileUpload>
+                                <div class="mt-2">
+                                    <p:commandButton icon="pi pi-print"
+                                                     value="#{messages.buttonIstemBelgesiYazdir}"
+                                                     styleClass="ui-button-secondary"
+                                                     update=":PrintForm,:growl"
+                                                     actionListener="#{ortTalepPrint.requestPrint(ortTalepController.selected)}"
+                                                     onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                                     rendered="#{ortTalepBelgeController.requiredBelgeTuru == enumOrtBelgeTuru.MALZEME_ISTEM_BELGESI}"/>
+                                    <p:commandButton icon="pi pi-print"
+                                                     value="#{messages.buttonTeslimTutanagiYazdir}"
+                                                     styleClass="ui-button-secondary"
+                                                     update=":PrintForm,:growl"
+                                                     actionListener="#{ortTalepPrint.deliveryPrint(ortTalepController.selected)}"
+                                                     onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                                     rendered="#{ortTalepBelgeController.requiredBelgeTuru == enumOrtBelgeTuru.TESLIM_TUTANAGI}"/>
+                                </div>
                             </div>
                         </h:panelGroup>
 
@@ -527,7 +543,8 @@
                             </p:commandButton>
                             <p:commandButton icon="pi pi-trash" title="#{messages.buttonSil}" styleClass="ui-button-danger"
                                              actionListener="#{ortTalepBelgeController.removeBelge(belge)}"
-                                             process="@this" update="@form,:growl">
+                                             process="@this" update="@form,:growl"
+                                             disabled="#{ortTalepController.selected.durum eq 'KAPATILDI'}">
                                 <p:confirm header="#{messages.ConfirmationHeader}"
                                            message="#{messages.ConfirmDeleteMessage}" icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>

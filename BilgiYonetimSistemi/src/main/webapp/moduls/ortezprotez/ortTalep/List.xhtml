@@ -25,6 +25,8 @@
             <p:menuitem value="#{messages.buttonSil}"
                         onclick="document.getElementById('OrtTalepListForm:datalist:datalist:deleteButton').click();"
                         icon="pi pi-trash" rendered="#{syKullaniciController.hasPermission('orttalep:sil')}"/>
+            <p:menuitem value="#{messages.buttonTeslimTutanagiYazdir}"
+                        onclick="document.getElementById('OrtTalepListForm:datalist:datalist:deliveryPrintButton').click();"/>
         </p:contextMenu>
 
         <coco:datatable id="datalist"
@@ -32,9 +34,9 @@
                         rowKey="#{item.id}"
                         selection="#{ortTalepController.selected}"
                         filtered="#{ortTalepController.filtered}"
-                        rowselect=":OrtTalepListForm:datalist:datalist:createButton,:OrtTalepListForm:datalist:datalist:viewButton,:OrtTalepListForm:datalist:datalist:editButton,:OrtTalepListForm:datalist:datalist:deleteButton,:OrtTalepDataTableContextMenu"
+                        rowselect=":OrtTalepListForm:datalist:datalist:createButton,:OrtTalepListForm:datalist:datalist:viewButton,:OrtTalepListForm:datalist:datalist:editButton,:OrtTalepListForm:datalist:datalist:deleteButton,:OrtTalepListForm:datalist:datalist:deliveryPrintButton,:OrtTalepDataTableContextMenu"
                         rowDblselect="document.getElementById('OrtTalepListForm:datalist:datalist:viewButton').click()"
-                        contextMenu=":OrtTalepListForm:datalist:datalist:createButton :OrtTalepListForm:datalist:datalist:viewButton :OrtTalepListForm:datalist:datalist:editButton :OrtTalepListForm:datalist:datalist:deleteButton"
+                        contextMenu=":OrtTalepListForm:datalist:datalist:createButton :OrtTalepListForm:datalist:datalist:viewButton :OrtTalepListForm:datalist:datalist:editButton :OrtTalepListForm:datalist:datalist:deleteButton :OrtTalepListForm:datalist:datalist:deliveryPrintButton"
                         selectListener="#{ortTalepController.resetParents}"
                         controller="#{ortTalepController}"
                         header="#{messages.talepListesi}">
@@ -71,6 +73,13 @@
                     <p:confirm header="#{messages.ConfirmationHeader}" message="#{messages.ConfirmDeleteMessage}"
                                icon="pi pi-warning"/>
                 </p:commandButton>
+                <p:commandButton id="deliveryPrintButton" icon="pi pi-print"
+                                 pt:data-tooltip="#{messages.buttonTeslimTutanagiYazdir}"
+                                 styleClass="ui-button-secondary"
+                                 update=":PrintForm,:growl"
+                                 actionListener="#{ortTalepPrint.deliveryPrint(ortTalepController.selected)}"
+                                 onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                 disabled="#{ortTalepController.selected.durum ne 'KAPATILDI'}"/>
             </f:facet>
 
         </coco:datatable>

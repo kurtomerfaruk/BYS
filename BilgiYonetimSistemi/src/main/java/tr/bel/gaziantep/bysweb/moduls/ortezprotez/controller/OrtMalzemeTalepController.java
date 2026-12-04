@@ -8,6 +8,8 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.StreamedContent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtMalzemeDurumu;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
@@ -18,11 +20,15 @@ import tr.bel.gaziantep.bysweb.core.utils.Util;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalepDetay;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalep;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalepBelge;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtMalzemeTalepService;
+import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtTalepBelgeService;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.service.OrtTalepWorkflowService;
 import tr.bel.gaziantep.bysweb.moduls.stokyonetimi.entity.StDepo;
 import tr.bel.gaziantep.bysweb.moduls.stokyonetimi.entity.StStok;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.Serial;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -47,6 +53,8 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
     private OrtTalepController ortTalepController;
     @Inject
     private OrtTalepWorkflowService workflowService;
+    @Inject
+    private OrtTalepBelgeService ortTalepBelgeService;
     @Inject
     private FilterOptionService filterOptionService;
 
@@ -83,6 +91,16 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
     @Getter
     @Setter
     private OrtMalzemeTalep selectedRequest;
+    /**
+     * Onay ekranı: seçili malzeme talebine yüklenmiş istem belgeleri.
+     */
+    @Getter
+    private List<OrtTalepBelge> seciliIstekBelgeleri = Collections.emptyList();
+    @Getter
+    @Setter
+    private OrtTalepBelge indirilecekBelge;
+    @Setter
+    private StreamedContent belgeDownload;
 
     public OrtMalzemeTalepController() {
         super(OrtMalzemeTalep.class);
@@ -188,16 +206,70 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
         pendingRequests = service.findPendingRequests();
         selectedRequest = null;
         seciliDetaylar = Collections.emptyList();
+        seciliIstekBelgeleri = Collections.emptyList();
+        indirilecekBelge = null;
         redGerekcesi = null;
     }
 
     /**
-     * Onay dialogunda seçili talebin kalemlerini yükler.
+     * Onay dialogunda seçili talebin kalemlerini ve istem belgelerini yükler.
      */
     public void selectForApproval(OrtMalzemeTalep mt) {
         this.selectedRequest = mt;
         this.seciliDetaylar = mt == null ? Collections.emptyList() : service.findDetails(mt);
+        this.seciliIstekBelgeleri = mt == null ? Collections.emptyList() : ortTalepBelgeService.findIstekBelgeleri(mt);
         this.redGerekcesi = null;
+    }
+
+    /**
+     * Onay ekranı: seçili malzeme talebine yüklenmiş istem belgeleri.
+     * Detached entity riskine karşı servis üzerinden transaction içinde yüklenir.
+     */
+    public List<OrtTalepBelge> getSeciliIstekBelgeleri() {
+        OrtMalzemeTalep mt = getSelected() != null ? getSelected() : selectedRequest;
+        if (mt == null || mt.getId() == null) {
+            return Collections.emptyList();
+        }
+        return ortTalepBelgeService.findIstekBelgeleri(mt);
+    }
+
+    /**
+     * Onay ekranı: seçili malzeme talebi için istem belgesi yüklenmiş mi?
+     * Yönetici belgeyi görmeden onay veremez; buton kontrolü bu değere bakar.
+     */
+    public boolean isMalzemeIstekBelgesiYuklendi() {
+        OrtMalzemeTalep mt = getSelected() != null ? getSelected() : selectedRequest;
+        return ortTalepBelgeService.existsMalzemeIstekBelgesi(mt);
+    }
+
+    /**
+     * Onay ekranındaki istem belgesini indir (yönetici belgeyi görüntüler).
+     */
+    public StreamedContent getBelgeDownload() {
+        if (indirilecekBelge == null || indirilecekBelge.getDosyaYolu() == null) {
+            return DefaultStreamedContent.builder().build();
+        }
+        final String dosyaYolu = indirilecekBelge.getDosyaYolu();
+        String type = indirilecekBelge.getMimeType() == null ? "application/octet-stream" : indirilecekBelge.getMimeType();
+        belgeDownload = DefaultStreamedContent.builder()
+                .name(indirilecekBelge.getDosyaAdi())
+                .contentType(type)
+                .stream(() -> {
+                    try {
+                        return new FileInputStream(dosyaYolu);
+                    } catch (FileNotFoundException e) {
+                        return null;
+                    }
+                })
+                .build();
+        return belgeDownload;
+    }
+
+    /**
+     * Onay ekranındaki istem belgesini indir (yönetici belgeyi görüntüler).
+     */
+    public void selectBelgeForDownload(OrtTalepBelge belge) {
+        this.indirilecekBelge = belge;
     }
 
     /**

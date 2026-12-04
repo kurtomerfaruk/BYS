@@ -471,12 +471,12 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
             case FORMLAR_BEKLENIYOR -> "Doktor raporu alınacak";
             case DOKTOR_RAPORU_BEKLENIYOR -> "Reçete alınacak";
             case RECETE_BEKLENIYOR -> "Malzeme talebi oluşturulacak";
-            case MALZEME_TALEBI_BEKLIYOR -> "Depo onayı beklenecek";
+            case MALZEME_TALEBI_BEKLIYOR -> "Malzeme istem belgesi imzalatılıp sisteme yüklenecek, ardından depo onayına gönderilecek";
             case DEPO_ONAYI_BEKLIYOR -> "Malzeme talebi depo onayında. Onaylanana kadar işlem yapılamaz.";
             case PROVA_RANDEVUSU_BEKLIYOR -> "Hasta provaya gelecek";
             case PROVA_YAPILDI -> "Prova sonucuna göre teslimat veya yeniden prova";
             case YENIDEN_PROVA_BEKLIYOR -> "Yeni prova randevusu oluşturulacak";
-            case TESLIMAT_BEKLIYOR -> "Ürün teslim edilecek ve tutanak imzalanacak";
+            case TESLIMAT_BEKLIYOR -> "Teslim tutanağı imzalatılıp sisteme yüklenmeli ve ürün teslim edilmeli";
             case TESLIM_EDILDI -> "Talep tamamlanacak";
             case TAMAMLANDI -> "Talep kapatılacak";
             case KAPATILDI -> "İşlem tamamlandı";
@@ -665,6 +665,16 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 }
                 if (talepler.stream().noneMatch(m -> m.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR)) {
                     throw new IllegalArgumentException("Onaya gönderilecek bekleyen malzeme talebi bulunamadı.");
+                }
+                // Zorunlu süreç: her bekleyen malzeme talebi için imzalı istem belgesi
+                // yüklenmeden depo onayına gönderilemez.
+                List<OrtMalzemeTalep> belgesizTalepler = talepler.stream()
+                        .filter(m -> m.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR
+                                && !ortMalzemeTalepService.hasMalzemeIstekBelgesi(m))
+                        .toList();
+                if (!belgesizTalepler.isEmpty()) {
+                    throw new IllegalArgumentException("Depo onayına göndermeden önce imzalı malzeme istem belgesi " +
+                            "sisteme yüklenmelidir. İstem belgesini oluşturup imzalattıktan sonra yükleyiniz.");
                 }
             }
             case TESLIM_ET -> {

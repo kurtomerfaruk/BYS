@@ -51,6 +51,55 @@
                         </p:column>
                     </p:dataTable>
 
+                    <!-- Zorunlu süreç: imzalı malzeme istem belgesi (yönetici belgeyi görmeden onay veremez) -->
+                    <div style="margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="pi pi-file-import" style="color:#4361ee;"/>
+                            <strong style="font-size:13px;">#{messages.malzemeIstekBelgesiText}</strong>
+                            <ui:fragment rendered="#{ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}">
+                                <span class="otd-pill green" style="font-size:11px;">#{messages.yuklendiText}</span>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}">
+                                <span class="otd-pill red" style="font-size:11px;">Yüklenmedi</span>
+                            </ui:fragment>
+                            <!--                            <p:commandButton value="#{messages.buttonIstemBelgesiYazdir}" icon="pi pi-print"-->
+                            <!--                                             styleClass="ui-button-secondary ms-auto"-->
+                            <!--                                             actionListener="#{ortMalzemeTalepController.printMalzemeIstekBelgesi}"-->
+                            <!--                                             ajax="false"/>-->
+                            <p:commandButton icon="pi pi-print"
+                                             value="#{messages.buttonIstemBelgesiYazdir}"
+                                             styleClass="ui-button-secondary ms-auto"
+                                             update=":PrintForm,:growl"
+                                             actionListener="#{ortTalepPrint.requestPrint(ortMalzemeTalepController.selected.ortTalep)}"
+                                             onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"/>
+                        </div>
+                        <p:dataTable value="#{ortMalzemeTalepController.seciliIstekBelgeleri}" var="belge"
+                                     emptyMessage="#{messages.kayitBulunamadi}" styleClass="w-100" size="small">
+                            <p:column headerText="#{messages.dosyaAdiText}">
+                                <h:outputText value="#{belge.dosyaAdi}"/>
+                            </p:column>
+                            <p:column headerText="#{messages.tarihText}" style="width:150px;">
+                                <h:outputText value="#{belge.yuklenmeTarihi}">
+                                    <f:convertDateTime pattern="#{messages.tarihSaatFormat}" type="localDateTime"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column style="width:60px;">
+                                <p:commandButton icon="pi pi-download" title="#{messages.buttonIndir}"
+                                                 styleClass="ui-button-info"
+                                                 actionListener="#{ortMalzemeTalepController.selectBelgeForDownload(belge)}"
+                                                 ajax="false">
+                                    <p:fileDownload value="#{ortMalzemeTalepController.belgeDownload}"/>
+                                </p:commandButton>
+                            </p:column>
+                        </p:dataTable>
+                        <ui:fragment rendered="#{not ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}">
+                            <div style="margin-top:8px;color:#b91c1c;font-size:12px;">
+                                <i class="pi pi-exclamation-triangle"/>
+                                <h:outputText value=" #{messages.istemBelgesiYokText}"/>
+                            </div>
+                        </ui:fragment>
+                    </div>
+
                     <p:panelGrid columns="2">
                         <p:outputLabel value="#{messages.redGerekcesiLabel}" for="@next"/>
                         <p:inputTextarea id="redGerekce" rows="2" styleClass="w-100" value="#{ortMalzemeTalepController.redGerekcesi}"
@@ -64,6 +113,7 @@
                                              actionListener="#{ortMalzemeTalepController.approveSelected}"
                                              process="@this" update=":growl,:OrtMalzemeTalepListForm:datalist:datalist,OrtMalzemeTalepOnayForm"
                                              oncomplete="handleSubmit(xhr,status,args,PF('OrtMalzemeTalepOnayDialog'));"
+                                             disabled="#{not ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}"
                                              rendered="#{ortMalzemeTalepController.selected.durum eq 'BEKLIYOR'}"/>
                             <p:commandButton value="#{messages.buttonReddet}" icon="pi pi-times"
                                              styleClass="ui-button-danger me-2"
