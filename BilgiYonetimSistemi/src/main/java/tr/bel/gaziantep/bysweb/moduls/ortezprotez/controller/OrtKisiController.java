@@ -120,7 +120,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 .gnlIl(new GnlIl())
                 .gnlIlce(new GnlIlce())
                 .gnlMahalle(new GnlMahalle())
-                .kisiAileBilgi(new GnlKisiAileBilgi())
                 .eklemeYeri(EnumModul.ORTEZ_PROTEZ).build();
         newItem.setGnlKisi(kisi);
         clearList();
@@ -250,7 +249,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 if (isDuplicatePatient()) {
                     return;
                 }
-                ensureAileBilgiInitialized();
                 generateYakinlikDerecesi();
                 service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, aileninGelirKaynagis,
                         yardimAlinanYerlers, yardimTurus);
@@ -289,23 +287,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
     private void generateYakinlikDerecesi() {
         String yakinlikDereceleri = EnumUtil.enumListToString(yakinlikDerecesiList);
         this.getSelected().setBirinciDereceVefatDurumu(yakinlikDereceleri);
-    }
-
-    /**
-     * Eski kayıtlarda kisiAileBilgileri null veya gnlKisi referansı eksik olabilir;
-     * save'dan önce garanti eder.
-     */
-    private void ensureAileBilgiInitialized() {
-        GnlKisi kisi = this.getSelected().getGnlKisi();
-        if (kisi != null) {
-            if (kisi.getKisiAileBilgi() == null) {
-                GnlKisiAileBilgi aileBilgileri = new GnlKisiAileBilgi();
-                aileBilgileri.setGnlKisi(kisi);
-                kisi.setKisiAileBilgi(aileBilgileri);
-            } else if (kisi.getKisiAileBilgi().getGnlKisi() == null) {
-                kisi.getKisiAileBilgi().setGnlKisi(kisi);
-            }
-        }
     }
 
 }

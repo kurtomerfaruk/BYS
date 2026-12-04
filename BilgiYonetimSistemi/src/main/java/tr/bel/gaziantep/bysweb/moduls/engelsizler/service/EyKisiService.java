@@ -63,25 +63,6 @@ public class EyKisiService extends AbstractService<EyKisi> {
         return getEntityManager().createNamedQuery("EyKisi.getTcList", GnlKisi.class).setMaxResults(recordCount).getResultList();
     }
 
-//    @TransactionAttribute(TransactionAttributeType.REQUIRED)
-//    public void update(EyKisi eyKisi,
-//                       List<EyEngelGrubu> engelGrubus,
-//                       List<EnumGnlFaydalandigiHak> faydalandigiHakList,
-//                       List<EnumEyMaddeKullanimi> maddeKullanimis,
-//                       List<EnumGnlGelirKaynagi> aileninGelirKaynagis,
-//                       List<EnumGnlYardimAlinanYerler> yardimAlinanYerlers,
-//                       List<EnumGnlYardimTuru> yardimTurus,
-//                       List<EnumEyKullandigiCihaz> kullandigiCihazs) {
-//
-//
-//        eyKisi = processAllUpdates(eyKisi, engelGrubus, faydalandigiHakList, maddeKullanimis, aileninGelirKaynagis, yardimAlinanYerlers, yardimTurus, kullandigiCihazs);
-//        if (eyKisi.getAnketDurumu().equals(EnumEyAnketDurumu.ANKET_YAPILDI) || eyKisi.getAnketDurumu().equals(EnumEyAnketDurumu.ANKET_YAPILMADI)) {
-//            eyKisi.setAnketBaslangicTarihi(LocalDateTime.now());
-//            eyKisi.setAnketBitisTarihi(LocalDateTime.now());
-//        }
-//        edit(eyKisi);
-//    }
-
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void update(EyKisi eyKisi,
                        List<EyEngelGrubu> engelGrubus,
@@ -103,12 +84,7 @@ public class EyKisiService extends AbstractService<EyKisi> {
             assert kullanici != null;
             eyKisi.setAnketiYapanGnlpersonel(kullanici.getGnlPersonel());
         }
-        if (eyKisi.getId() == null) {
-            create(eyKisi);
-        } else {
-            edit(eyKisi);
-        }
-
+        edit(eyKisi);
     }
 
     public EyKisi processAllUpdates(EyKisi eyKisi,

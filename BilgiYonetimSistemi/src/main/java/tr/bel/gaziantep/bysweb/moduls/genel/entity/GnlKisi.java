@@ -292,6 +292,35 @@ public class GnlKisi extends BaseEntity {
     @Column(name = "YASLI")
     private boolean yasli;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ANNE_DURUM")
+    private EnumGnlDurum anneDurum;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ANNE_CALISMA_DURUMU")
+    private EnumGnlCalismaDurumu anneCalismaDurumu;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "BABA_DURUM")
+    private EnumGnlDurum babaDurum;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "BABA_CALISMA_DURUMU")
+    private EnumGnlCalismaDurumu babaCalismaDurumu;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "COCUK_CALISMA_DURUMU")
+    private EnumGnlCalismaDurumu cocukCalismaDurumu;
+
+    @Nationalized
+    @Lob
+    @Column(name = "COCUK_CALISMA_DURUMU_ACIKLAMA")
+    private String cocukCalismaDurumuAciklama;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "EBEVEYN_DURUMU")
+    private EnumGnlEbeveynDurumu ebeveynDurumu;
+
     @Column(name = "HATALI")
     private boolean hatali;
 
@@ -316,11 +345,6 @@ public class GnlKisi extends BaseEntity {
     @Builder.Default
     private List<GnlKisiAldigiYardimlar> gnlKisiAldigiYardimlarList = new ArrayList<>();
 
-    @OneToOne(mappedBy = "gnlKisi", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @Getter(AccessLevel.NONE)
-    @Setter
-    private GnlKisiAileBilgi kisiAileBilgi;
-
     @Transient
     @Getter(AccessLevel.NONE)
     private String adSoyad;
@@ -330,21 +354,6 @@ public class GnlKisi extends BaseEntity {
         if (StringUtil.isNotBlank(ad)) result += ad;
         if (StringUtil.isNotBlank(soyad)) result += " " + soyad;
         return result;
-    }
-
-    @PostLoad
-    private void postLoad() {
-        if (kisiAileBilgi != null && kisiAileBilgi.getGnlKisi() == null) {
-            kisiAileBilgi.setGnlKisi(this);
-        }
-    }
-
-    public GnlKisiAileBilgi getKisiAileBilgi() {
-        if (kisiAileBilgi == null) {
-            kisiAileBilgi = new GnlKisiAileBilgi();
-            kisiAileBilgi.setGnlKisi(this);
-        }
-        return kisiAileBilgi;
     }
 
     @Override

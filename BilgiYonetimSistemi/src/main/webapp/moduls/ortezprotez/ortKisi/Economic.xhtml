@@ -17,7 +17,7 @@
     </p:selectOneMenu>
 
     <p:outputLabel value="#{messages.anneDurumLabel}" for="@next"/>
-    <p:selectOneMenu id="anneDurum" value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.anneDurum}" converter="omnifaces.SelectItemsConverter">
+    <p:selectOneMenu id="anneDurum" value="#{ortKisiController.selected.gnlKisi.anneDurum}" converter="omnifaces.SelectItemsConverter">
         <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
         <f:selectItems value="#{enumGnlDurum.ALL_VALUES}"
                        var="durums"
@@ -27,7 +27,7 @@
 
     <p:outputLabel value="#{messages.anneCalismaDurumuLabel}" for="@next"/>
     <p:selectOneMenu id="anneCalismaDurumu"
-                     value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.anneCalismaDurumu}" converter="omnifaces.SelectItemsConverter">
+                     value="#{ortKisiController.selected.gnlKisi.anneCalismaDurumu}" converter="omnifaces.SelectItemsConverter">
         <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
         <f:selectItems value="#{enumCalismaDurumu.ALL_VALUES}"
                        var="calismaDurumus"
@@ -36,7 +36,7 @@
     </p:selectOneMenu>
 
     <p:outputLabel value="#{messages.babaDurumLabel}" for="@next"/>
-    <p:selectOneMenu id="babaDurum" value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.babaDurum}" converter="omnifaces.SelectItemsConverter">
+    <p:selectOneMenu id="babaDurum" value="#{ortKisiController.selected.gnlKisi.babaDurum}" converter="omnifaces.SelectItemsConverter">
         <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
         <f:selectItems value="#{enumGnlDurum.ALL_VALUES}"
                        var="durums"
@@ -45,7 +45,7 @@
     </p:selectOneMenu>
 
     <p:outputLabel value="#{messages.babaCalismaDurumuLabel}" for="@next"/>
-    <p:selectOneMenu id="babaCalismaDurumu" value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.babaCalismaDurumu}"
+    <p:selectOneMenu id="babaCalismaDurumu" value="#{ortKisiController.selected.gnlKisi.babaCalismaDurumu}"
                      converter="omnifaces.SelectItemsConverter">
         <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
         <f:selectItems value="#{enumCalismaDurumu.ALL_VALUES}"
@@ -55,7 +55,7 @@
     </p:selectOneMenu>
 
     <p:outputLabel value="#{messages.cocukCalismaDurumuLabel}" for="@next"/>
-    <p:selectOneMenu id="cocukCalismaDurumu" value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.cocukCalismaDurumu}">
+    <p:selectOneMenu id="cocukCalismaDurumu" value="#{ortKisiController.selected.gnlKisi.cocukCalismaDurumu}">
         <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
         <f:selectItems value="#{enumCalismaDurumu.ALL_VALUES}"
                        var="calismaDurumus"
@@ -67,8 +67,8 @@
     <p:outputLabel value="#{messages.cocukCalismaDurumuAciklamaLabel}"
                    for="@next"/>
     <p:inputText id="cocukCalismaDurumuAciklama"
-                 value="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.cocukCalismaDurumuAciklama}"
-                 disabled="#{ortKisiController.selected.gnlKisi.kisiAileBilgi.cocukCalismaDurumu ne 'CALISIYOR'}"/>
+                 value="#{ortKisiController.selected.gnlKisi.cocukCalismaDurumuAciklama}"
+                 disabled="#{ortKisiController.selected.gnlKisi.cocukCalismaDurumu ne 'CALISIYOR'}"/>
 
     <p:outputLabel value="#{messages.aileninSosyalGuvencesiLabel}" for="@next"/>
     <p:selectOneMenu id="aileSosyalGuvence"
