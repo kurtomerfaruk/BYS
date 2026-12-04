@@ -55,17 +55,13 @@
                     <div style="margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <i class="pi pi-file-import" style="color:#4361ee;"/>
-                            <strong style="font-size:13px;">#{messages.malzemeIstekBelgesiText}</strong>
+                            <strong style="font-size:13px;">Malzeme İstek Belgesi</strong>
                             <ui:fragment rendered="#{ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}">
                                 <span class="otd-pill green" style="font-size:11px;">#{messages.yuklendiText}</span>
                             </ui:fragment>
                             <ui:fragment rendered="#{not ortMalzemeTalepController.malzemeIstekBelgesiYuklendi}">
                                 <span class="otd-pill red" style="font-size:11px;">Yüklenmedi</span>
                             </ui:fragment>
-                            <!--                            <p:commandButton value="#{messages.buttonIstemBelgesiYazdir}" icon="pi pi-print"-->
-                            <!--                                             styleClass="ui-button-secondary ms-auto"-->
-                            <!--                                             actionListener="#{ortMalzemeTalepController.printMalzemeIstekBelgesi}"-->
-                            <!--                                             ajax="false"/>-->
                             <p:commandButton icon="pi pi-print"
                                              value="#{messages.buttonIstemBelgesiYazdir}"
                                              styleClass="ui-button-secondary ms-auto"

@@ -55,9 +55,10 @@ public class OrtTalepPrint extends AbstractReportController {
     }
 
     public String deliveryPrint(OrtTalep talep) {
-        Map<String, Object> parameters = createParameterMap(talep);
         List<OrtTeslimat> teslimats = teslimatService.findByTalep(talep);
         if (teslimats.isEmpty()) return null;
+        Map<String, Object> parameters = createParameterMap(talep);
+        if (parameters == null) return null;
         OrtTeslimat teslimat = teslimats.get(0);
         parameters.put("teslimEdenTc", teslimat.getTeslimEden().getGnlPersonel().getGnlKisi().getTcKimlikNo());
         parameters.put("teslimEden", teslimat.getTeslimEden().getGnlPersonel().getGnlKisi().getAdSoyad());
@@ -73,6 +74,7 @@ public class OrtTalepPrint extends AbstractReportController {
      */
     private String print(OrtTalep talep, String reportName, Map<String, Object> parameterMap) {
         try {
+            if (parameterMap == null) return "";
             setCompileFileName(PATH + File.separator + reportName);
             setExportOption(EnumRaporTuru.PDF);
 
@@ -97,6 +99,7 @@ public class OrtTalepPrint extends AbstractReportController {
 
         SyGenelAyar ayar = syGenelAyarService.findByTanim(DAIRE_BASKANLIGI_AYAR);
         OrtMalzemeTalep malzemeTalep = malzemeTalepService.findBekleyenByTalep(talep);
+        if (malzemeTalep == null) return null;
 
         parameterMap.put("talepId", talep.getId());
         parameterMap.put("malzemeTalepId", malzemeTalep.getId());

@@ -11,12 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtMalzemeDurumu;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
 import tr.bel.gaziantep.bysweb.core.service.FilterOptionService;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
-import tr.bel.gaziantep.bysweb.core.utils.Util;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtMalzemeTalepDetay;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalep;
@@ -172,12 +170,17 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
 
     public void approve(OrtMalzemeTalep mt) {
         try {
-            service.approve(mt.getId(), Util.getSyKullanici(), mt.getAciklama());
+            service.approve(mt.getId(), this.getSyKullanici(), mt.getAciklama());
             workflowService.applyWarehouseDecision(mt.getOrtTalep().getId(), true, mt.getAciklama());
             FacesUtil.addSuccessMessage("Malzeme talebi onaylandı ve stok rezerve edildi. Prova randevusu oluşturabilirsiniz.");
             refreshDetail();
         } catch (EJBException ex) {
-            FacesUtil.addErrorMessage(ex.getCause().getMessage());
+            if (ex.getCause().getMessage().equals("Exception thrown from bean")) {
+                FacesUtil.addErrorMessage(ex.getCause().getCause().getMessage());
+            } else {
+                FacesUtil.addErrorMessage(ex.getCause().getMessage());
+            }
+
         } catch (Exception ex) {
             log.error(null, ex);
             FacesUtil.errorMessage(Constants.HATA_OLUSTU);
@@ -186,7 +189,7 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
 
     public void reject(OrtMalzemeTalep mt) {
         try {
-            service.reject(mt.getId(), Util.getSyKullanici(), redGerekcesi);
+            service.reject(mt.getId(), this.getSyKullanici(), redGerekcesi);
             workflowService.applyWarehouseDecision(mt.getOrtTalep().getId(), false, redGerekcesi);
             FacesUtil.addSuccessMessage("Malzeme talebi reddedildi. Talep malzeme talebi adımına geri alındı.");
             redGerekcesi = null;
@@ -310,13 +313,13 @@ public class OrtMalzemeTalepController extends AbstractController<OrtMalzemeTale
             ortTalepController.readInfo();
         }
     }
-
-    public boolean hasPending() {
-        return talepler.stream().anyMatch(t -> t.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR);
-    }
-
-    public boolean allApproved() {
-        return !talepler.isEmpty() && talepler.stream()
-                .allMatch(t -> t.getDurum() == EnumOrtMalzemeDurumu.ONAYLANDI);
-    }
+//
+//    public boolean hasPending() {
+//        return talepler.stream().anyMatch(t -> t.getDurum() == EnumOrtMalzemeDurumu.BEKLIYOR);
+//    }
+//
+//    public boolean allApproved() {
+//        return !talepler.isEmpty() && talepler.stream()
+//                .allMatch(t -> t.getDurum() == EnumOrtMalzemeDurumu.ONAYLANDI);
+//    }
 }

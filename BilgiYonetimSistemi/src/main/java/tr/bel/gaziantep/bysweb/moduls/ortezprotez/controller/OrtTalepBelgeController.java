@@ -228,6 +228,10 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
             FacesUtil.addErrorMessage("Ödeme tutarı sıfırdan büyük olmalıdır.");
             return;
         }
+        if (odemeSekli == null || odemeSekli.isBlank() || dekontNo == null || dekontNo.isBlank()) {
+            FacesUtil.addErrorMessage("Ödeme şekli ve dekont no zorunludur.");
+            return;
+        }
         try {
             OrtTalepOdeme odeme = OrtTalepOdeme.builder()
                     .ortTalep(talep)
@@ -250,5 +254,29 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
 
     public boolean hasBelge(EnumOrtBelgeTuru tur) {
         return service.existsByType(currentTalep(), tur);
+    }
+
+
+    /**
+     * Belgeler sekmesinde gösterilecek ücret/ödeme özeti (örtüşme kontrolü).
+     */
+    public BigDecimal getBelirlenenUcret() {
+        OrtTalep talep = currentTalep();
+        return talep == null ? null : talep.getUcret();
+    }
+
+    public BigDecimal getToplamOdeme() {
+        return odemeService.toplamOdemeTutari(currentTalep());
+    }
+
+    /**
+     * Ücret var ise kalan ödeme tutarı; ücret yoksa null.
+     */
+    public BigDecimal getKalanOdeme() {
+        BigDecimal ucret = getBelirlenenUcret();
+        if (ucret == null) {
+            return null;
+        }
+        return ucret.subtract(getToplamOdeme());
     }
 }

@@ -232,7 +232,8 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
                 workflowService.applyAttendanceTransition(this.getSelected().getId(), action, transitionDescription);
             } else if (action == EnumOrtTalepIslem.PERSONEL_ATA
                     || action == EnumOrtTalepIslem.FORMLARI_TAMAMLA
-                    || action == EnumOrtTalepIslem.PROJE_BELIRLE) {
+                    || action == EnumOrtTalepIslem.PROJE_BELIRLE
+                    || action == EnumOrtTalepIslem.UCRET_BELIRLE) {
                 // Personel / SUT / proje seçimleri workflow alanlarıdır; güvenli güncelleme.
                 service.updateWorkflowFields(this.getSelected());
                 workflowService.applyTransition(this.getSelected().getId(), action, transitionDescription);
@@ -356,8 +357,7 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
      * ücretli taleplerde (isteğe bağlı ikincil işlem) gösterilir.
      */
     public boolean isProjeSecimiVisible() {
-        return getPrimaryAction() == EnumOrtTalepIslem.PROJE_BELIRLE
-                || getSecondaryActions().contains(EnumOrtTalepIslem.PROJE_BELIRLE);
+        return getPrimaryAction() == EnumOrtTalepIslem.PROJE_BELIRLE || getSecondaryActions().contains(EnumOrtTalepIslem.PROJE_BELIRLE);
     }
 
     public int getAppointmentCount() {
@@ -445,11 +445,11 @@ public class OrtTalepController extends AbstractController<OrtTalep> {
         try {
             workflowService.goBack(this.getSelected().getId(), hedefDurum, transitionDescription);
             this.setSelected(service.find(this.getSelected().getId()));
-            FacesUtil.successMessage("Talep " + hedefDurum.getDisplayValue() + " adımına geri alındı.");
+            FacesUtil.addSuccessMessage("Talep " + hedefDurum.getDisplayValue() + " adımına geri alındı.");
             transitionDescription = null;
             readInfo();
-        } catch (IllegalArgumentException ex) {
-            FacesUtil.addErrorMessage(ex.getMessage());
+        } catch (EJBException ex) {
+            FacesUtil.addErrorMessage(ex.getCause().getMessage());
         } catch (Exception ex) {
             log.error(null, ex);
             FacesUtil.errorMessage(Constants.HATA_OLUSTU);

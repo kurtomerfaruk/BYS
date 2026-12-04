@@ -70,3 +70,7 @@ Tabanlık end-to-end workflow, transitions, authorization matrix — e.g. `tabta
 - Service beans: `*Service.java` under each `moduls/<modul>/service/`.
 - Message bundles: `src/main/resources/messages.properties`, `MessagePro.properties`.
 - Reports: JasperReports `.jasper` files under `src/main/webapp/reportFiles/`.
+-
+    - **Naming: all Java identifiers (methods, variables, parameters, fields) must be in English.** Turkish names like `findBekleyenByTalep`,
+      `hasMalzemeIstekBelgesi`, `uygula` are not used — prefer `findPendingByTalep`, `hasMaterialRequestDocument`, `apply`. This applies to new code
+      and to methods touched/maintained in existing files. XHTML EL references and `messages.properties` keys must be kept in sync with any rename.

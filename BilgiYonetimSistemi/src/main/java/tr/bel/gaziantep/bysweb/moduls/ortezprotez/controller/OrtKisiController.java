@@ -122,9 +122,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 .gnlMahalle(new GnlMahalle())
                 .kisiAileBilgi(new GnlKisiAileBilgi())
                 .eklemeYeri(EnumModul.ORTEZ_PROTEZ).build();
-//        GnlKisiAileBilgi aileBilgi = new GnlKisiAileBilgi();
-//        aileBilgi.setGnlKisi(kisi);
-//        kisi.setKisiAileBilgi(aileBilgi);
         newItem.setGnlKisi(kisi);
         clearList();
         return newItem;
@@ -240,7 +237,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
         protezCihazList = new ArrayList<>();
         engelinOlusumuList = new ArrayList<>();
         yakinlikDerecesiList = new ArrayList<>();
-//        amputeSeviyeList = new ArrayList<>();
         eyEngelGrubus = new ArrayList<>();
         aileninGelirKaynagis = new ArrayList<>();
         yardimAlinanYerlers = new ArrayList<>();
@@ -256,7 +252,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
                 }
                 ensureAileBilgiInitialized();
                 generateYakinlikDerecesi();
-//                service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, amputeSeviyeList);
                 service.save(this.getSelected(), eyKisi, eyEngelGrubus, ortezCihazList, protezCihazList, engelinOlusumuList, aileninGelirKaynagis,
                         yardimAlinanYerlers, yardimTurus);
                 FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
@@ -290,14 +285,6 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
 
         return false;
     }
-
-//    public void getViewInfo(OrtKisi ortHasta) {
-//        if (ortHasta != null) {
-//            this.setSelected(ortHasta);
-//            getDisabledInfo();
-//            PrimeFaces.current().executeScript("PF('OrtKisiViewDialog').show()");
-//        }
-//    }
 
     private void generateYakinlikDerecesi() {
         String yakinlikDereceleri = EnumUtil.enumListToString(yakinlikDerecesiList);

@@ -53,6 +53,14 @@
                             <f:convertDateTime pattern="#{messages.tarihSaatFormat}" type="localDateTime"/>
                         </h:outputText></div>
                     </div>
+                    <ui:fragment rendered="#{ortTalepController.selected.ucret != null}">
+                        <label>#{messages.ucretLabel}</label>
+                        <div>
+                            <h:outputText value="#{ortTalepController.selected.ucret}">
+                                <f:convertNumber pattern="#,##0.00" type="currency" currencySymbol="₺" locale="tr_TR"/>
+                            </h:outputText>
+                        </div>
+                    </ui:fragment>
                     <div class="otd-fact">
                         <label>#{messages.teknikerLabel}</label>
                         <div><h:outputText value="#{ortTalepController.selected.teknikerOrtPersonel.gnlPersonel.gnlKisi.adSoyad}"/></div>
@@ -104,23 +112,26 @@
                         <h:panelGroup rendered="#{ortTalepController.primaryAction == enumOrtTalepIslem.ODEME_AL}">
                             <table style="width:100%;margin-top:10px;font-size:13px;">
                                 <tr>
-                                    <td style="padding:4px 8px 4px 0;width:100px;">
-                                        <h:outputText value="#{messages.tutarLabel}"/>
+                                    <td>
+                                        <p:outputLabel value="#{messages.tutarLabel}" for="@next"/>
                                     </td>
-                                    <td style="padding:4px 0;">
-                                        <p:inputText value="#{ortTalepBelgeController.odemeTutar}" style="width:100%;"/>
+                                    <td>
+                                        <p:inputNumber value="#{ortTalepBelgeController.odemeTutar}" title="#{messages.tutarText}"
+                                                       decimalPlaces="2" symbol=" ₺" symbolPosition="s" size="15"
+                                                       decimalSeparator="," thousandSeparator="." inputStyleClass="text-end"/>
                                     </td>
-                                    <td style="padding:4px 8px 4px 16px;width:100px;">
-                                        <h:outputText value="#{messages.odemeSekliLabel}"/>
+                                    <td>
+                                        <p:outputLabel value="#{messages.odemeSekliLabel}" for="@next"/>
                                     </td>
-                                    <td style="padding:4px 0;">
-                                        <p:inputText value="#{ortTalepBelgeController.odemeSekli}" style="width:100%;"/>
+                                    <td>
+                                        <p:inputText value="#{ortTalepBelgeController.odemeSekli}"
+                                                     title="#{messages.odemeSekliLabel}"/>
                                     </td>
-                                    <td style="padding:4px 8px 4px 16px;width:100px;">
-                                        <h:outputText value="#{messages.dekontNoLabel}"/>
+                                    <td>
+                                        <p:outputLabel value="#{messages.dekontNoLabel}" for="@next"/>
                                     </td>
-                                    <td style="padding:4px 0;">
-                                        <p:inputText value="#{ortTalepBelgeController.dekontNo}" style="width:100%;"/>
+                                    <td>
+                                        <p:inputText value="#{ortTalepBelgeController.dekontNo}" title="#{messages.dekontNoText}"/>
                                     </td>
                                     <td style="padding:4px 0 4px 12px;">
                                         <p:commandButton value="#{messages.buttonKaydet}" icon="pi pi-save"
@@ -164,6 +175,22 @@
                             </table>
                         </h:panelGroup>
 
+                        <!-- Ücret belirleme adımında ücret miktarı (zorunlu) -->
+                        <h:panelGroup rendered="#{ortTalepController.primaryAction == enumOrtTalepIslem.UCRET_BELIRLE}">
+                            <table style="width:100%;margin-top:10px;font-size:13px;">
+                                <tr>
+                                    <td style="padding:4px 8px 4px 0;width:100px;">
+                                        <p:outputLabel value="#{messages.ucretLabel}" for="@next"/>
+                                    </td>
+                                    <td style="padding:4px 0;">
+                                        <p:inputNumber value="#{ortTalepController.selected.ucret}" title="#{messages.tutarText}"
+                                                       decimalPlaces="2" symbol=" ₺" symbolPosition="s" required="true" size="15"
+                                                       decimalSeparator="," thousandSeparator="." inputStyleClass="text-end"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </h:panelGroup>
+
                         <!-- Proje belirle adımında proje seçimi (ücretli taleplerde isteğe bağlı) -->
                         <h:panelGroup rendered="#{ortTalepController.projeSecimiVisible}">
                             <table style="width:100%;margin-top:10px;font-size:13px;">
@@ -173,7 +200,7 @@
                                     </td>
                                     <td style="padding:4px 0;">
                                         <p:selectOneMenu value="#{ortTalepController.selected.ortProje}" filter="true"
-                                                         style="width:100%;" required="true"
+                                                         required="#{ortTalepController.selected.talepTuru != enumOrtTalepTuru.UCRETLI}"
                                                          converter="omnifaces.SelectItemsConverter">
                                             <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
                                             <f:selectItems value="#{ortProjeController.items}" var="proje"
@@ -239,10 +266,10 @@
                                 </div>
                                 <p:dataTable value="#{ortMalzemeTalepController.yeniKalemler}" var="kalem"
                                              emptyMessage="#{messages.kayitBulunamadi}" styleClass="w-100 mt-2" size="small">
-                                    <p:column headerText="#{messages.malzemeLabel}">
+                                    <p:column headerText="#{messages.malzemeText}">
                                         <h:outputText value="#{kalem.stStok.stokAdi}"/>
                                     </p:column>
-                                    <p:column headerText="#{messages.depoLabel}">
+                                    <p:column headerText="#{messages.depoText}">
                                         <h:outputText value="#{kalem.stDepo.ad}"/>
                                     </p:column>
                                     <p:column headerText="#{messages.miktarText}">
@@ -266,12 +293,13 @@
                         </h:panelGroup>
 
                         <!-- Belge gerektiren adımlarda (ölçü formu, rapor, reçete, sözleşme, dekont, tutanak) doğrudan yükleme -->
-                        <h:panelGroup rendered="#{ortTalepBelgeController.requiredBelgeTuru != null}">
+                        <h:panelGroup rendered="#{ortTalepController.primaryAction == enumOrtTalepIslem.TAMAMLA}">
                             <div style="margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;">
                                 <div class="d-flex align-items-center gap-2 mb-2">
                                     <i class="pi pi-paperclip" style="color:#4361ee;"/>
                                     <strong style="font-size:13px;">
-                                        <h:outputText value="#{ortTalepBelgeController.requiredBelgeTuru.displayValue}"/>
+                                        <h:outputText
+                                                value="#{ortTalepBelgeController.requiredBelgeTuru.displayValue}"/>
                                     </strong>
                                     <ui:fragment rendered="#{ortTalepBelgeController.requiredBelgeYuklendi}">
                                         <span class="otd-pill green" style="font-size:11px;">
@@ -409,7 +437,7 @@
                         <span class="cnt"><h:outputText value="#{ortTalepController.appointmentCount}"/></span>
                     </button>
                     <button type="button" class="otd-tab" onclick="otdTab('belge',this)">
-                        <h:outputText value="#{messages.belgelerLabel}"/>
+                        <h:outputText value="#{messages.belgelerText}"/>
                         <span class="cnt">#{ortTalepBelgeController.belgeler.size()}</span>
                     </button>
                     <button type="button" class="otd-tab" onclick="otdTab('malzeme',this)">
@@ -425,23 +453,24 @@
 
                 <div class="otd-pane active" id="otd-genel">
                     <div class="otd-kv">
-                        <div><label>#{messages.talepTuruLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.talepTuru.displayValue}"/></div>
+                        <div>#{messages.talepTuruLabel}
+                            <h:outputText value="#{ortTalepController.selected.talepTuru.displayValue}"/>
                         </div>
-                        <div><label>#{messages.teknikerLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.teknikerOrtPersonel.gnlPersonel.gnlKisi.adSoyad}"/></div>
+                        <div>#{messages.teknikerLabel}
+                            <h:outputText value="#{ortTalepController.selected.teknikerOrtPersonel.gnlPersonel.gnlKisi.adSoyad}"/>
                         </div>
-                        <div><label>#{messages.fizyoterapistLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.fizyoterapistOrtPersonel.gnlPersonel.gnlKisi.adSoyad}"/></div>
+                        <div>#{messages.fizyoterapistLabel}
+                            <h:outputText value="#{ortTalepController.selected.fizyoterapistOrtPersonel.gnlPersonel.gnlKisi.adSoyad}"/>
                         </div>
-                        <div><label>#{messages.projeLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.ortProje.tanim}"/></div>
+                        <div>
+                            #{messages.projeLabel}
+                            <h:outputText value="#{ortTalepController.selected.ortProje.tanim}"/>
                         </div>
-                        <div><label>#{messages.sutKoduLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.ortSutKodu.tanim}"/></div>
+                        <div>#{messages.sutKoduLabel}
+                            <h:outputText value="#{ortTalepController.selected.ortSutKodu.tanim}"/>
                         </div>
-                        <div><label>#{messages.aciklamaLabel}</label>
-                            <div><h:outputText value="#{ortTalepController.selected.aciklama}"/></div>
+                        <div>#{messages.aciklamaLabel}
+                            <h:outputText value="#{ortTalepController.selected.aciklama}"/>
                         </div>
                     </div>
                 </div>
@@ -552,6 +581,24 @@
                     </p:dataTable>
                     <!-- Ödeme kayıtları -->
                     <h:outputText value="#{messages.odemeListesi}" style="display:block;margin-top:18px;font-weight:600;"/>
+                    <h:panelGroup rendered="#{ortTalepBelgeController.belirlenenUcret != null}">
+                        <div style="font-size:13px;margin-bottom:6px;">
+                            <span class="otd-pill blue">#{messages.ucretLabel}:
+                                <h:outputText value="#{ortTalepBelgeController.belirlenenUcret}">
+                                    <f:convertNumber pattern="#,##0.00" type="currency" currencySymbol="₺" locale="tr_TR"/>
+                                </h:outputText></span>
+                            &nbsp;
+                            <span class="otd-pill green">Toplam Ödeme:
+                                <h:outputText value="#{ortTalepBelgeController.toplamOdeme}">
+                                    <f:convertNumber pattern="#,##0.00" type="currency" currencySymbol="₺" locale="tr_TR"/>
+                                </h:outputText></span>
+                            &nbsp;
+                            <span class="otd-pill #{ortTalepBelgeController.kalanOdeme.signum() > 0 ? 'red' : 'green'}">Kalan:
+                                <h:outputText value="#{ortTalepBelgeController.kalanOdeme}">
+                                    <f:convertNumber pattern="#,##0.00" type="currency" currencySymbol="₺" locale="tr_TR"/>
+                                </h:outputText></span>
+                        </div>
+                    </h:panelGroup>
                     <p:dataTable value="#{ortTalepBelgeController.odemeler}" var="odeme"
                                  emptyMessage="#{messages.kayitBulunamadi}" styleClass="w-100" size="small">
                         <p:column headerText="#{messages.tarihText}">

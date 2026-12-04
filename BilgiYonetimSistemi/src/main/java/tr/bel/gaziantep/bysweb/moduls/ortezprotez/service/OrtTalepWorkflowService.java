@@ -16,6 +16,7 @@ import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.entity.SyKullanici;
 import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.service.SyYetkiService;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
@@ -598,13 +599,21 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 if (talep.getTalepTuru() == EnumOrtTalepTuru.PROJE_KAPSAMINDA) {
                     throw new IllegalArgumentException("Proje kapsamındaki taleplerde ücret belirlenemez.");
                 }
+                // Ücret miktarı zorunludur; tutar girilmeden ücretli akışa geçilemez.
+                if (talep.getUcret() == null || talep.getUcret().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new IllegalArgumentException("Ücretli talep için ücret miktarı girilmeden bu işlem yapılamaz. " +
+                            "Lütfen ücret alanını doldurunuz.");
+                }
                 // Ön görüşme/ücretsiz talep, ücret belirlendiğinde ücretliye geçer.
                 if (talep.getTalepTuru() != EnumOrtTalepTuru.UCRETLI) {
                     talep.setTalepTuru(EnumOrtTalepTuru.UCRETLI);
                 }
             }
             case PROJE_BELIRLE -> {
-                if (talep.getOrtProje() == null) {
+                // Ücretli taleplerde proje seçimi zorunlu değildir (isteğe bağlı bilgi);
+                // ücretli dışındaki taleplerde proje bilgisi olmadan ilerleme yapılamaz.
+                if (talep.getOrtProje() == null
+                        && talep.getTalepTuru() != EnumOrtTalepTuru.UCRETLI) {
                     throw new IllegalArgumentException("Proje seçilmeden bu işlem yapılamaz. Lütfen proje seçiniz.");
                 }
                 // Ücretli talep projeye dahil olabilir veya olmayabilir. Proje
@@ -623,6 +632,11 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 if (!ortTalepBelgeService.existsByType(talep, EnumOrtBelgeTuru.SOZLESME)) {
                     throw new IllegalArgumentException("Ödeme alınmadan önce hasta sözleşmesi imzalanıp sisteme yüklenmelidir.");
                 }
+                // Ödeme kaydı (tutar / şekli / dekont no) girilmeden bu adıma geçilemez.
+                if (!ortTalepOdemeService.existsByTalep(talep)) {
+                    throw new IllegalArgumentException("Ödeme bilgileri girilip kaydedilmeden bu işlem yapılamaz. " +
+                            "Lütfen tutar, ödeme şekli ve dekont no alanlarını doldurup kaydediniz.");
+                }
             }
             case ODEME_TAMAMLA -> {
                 if (!ortTalepOdemeService.existsByTalep(talep)) {
@@ -631,6 +645,18 @@ public class OrtTalepWorkflowService implements java.io.Serializable {
                 }
                 if (!ortTalepBelgeService.existsByType(talep, EnumOrtBelgeTuru.DEKONT)) {
                     throw new IllegalArgumentException("Ödeme dekontu sisteme yüklenmelidir.");
+                }
+                // Ücret/ödeme örtüşmesi: ücret miktarı belirlenmiş ve toplam ödeme
+                // bu tutara ulaşmadan ödeme adımı tamamlanamaz.
+                if (talep.getTalepTuru() == EnumOrtTalepTuru.UCRETLI) {
+                    if (talep.getUcret() == null || talep.getUcret().compareTo(BigDecimal.ZERO) <= 0) {
+                        throw new IllegalArgumentException("Ücretli talepte ücret miktarı belirlenmeden ödeme tamamlanamaz. " +
+                                "Lütfen ücret belirleme adımına dönüp ücreti giriniz.");
+                    }
+                    if (ortTalepOdemeService.toplamOdemeTutari(talep).compareTo(talep.getUcret()) < 0) {
+                        throw new IllegalArgumentException("Alınan toplam ödeme, belirlenen ücretten azdır. "
+                                + "Ödemenin tamamlanması için kalan tutarın ödemesi gerekmektedir.");
+                    }
                 }
             }
             case FORMLARI_TAMAMLA -> {

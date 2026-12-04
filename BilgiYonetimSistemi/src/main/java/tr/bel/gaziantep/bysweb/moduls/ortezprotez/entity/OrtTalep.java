@@ -11,6 +11,7 @@ import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepDurumu;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTuru;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -71,6 +72,13 @@ public class OrtTalep extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ORTSUT_KODU_ID")
     private OrtSutKodu ortSutKodu;
+
+    /**
+     * Ücretli talepte belirlenen hizmet bedeli. Ücretli akışta zorunludur;
+     * alınan ödemelerin toplamı bu tutara ulaşmadan ödeme tamamlanamaz.
+     */
+    @Column(name = "UCRET", precision = 18, scale = 2)
+    private BigDecimal ucret;
 
     @Nationalized
     @Lob

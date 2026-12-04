@@ -9,6 +9,7 @@ import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalep;
 import tr.bel.gaziantep.bysweb.moduls.ortezprotez.entity.OrtTalepOdeme;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -47,5 +48,22 @@ public class OrtTalepOdemeService extends AbstractService<OrtTalepOdeme> {
 
     public boolean existsByTalep(OrtTalep talep) {
         return !findByTalep(talep).isEmpty();
+    }
+
+    /**
+     * Talep için alınan toplam ödeme tutarı. Ücret belirleme adımındaki
+     * ücret miktarı ile ödeme örtüşmesi bu tutar üzerinden doğrulanır.
+     */
+    public BigDecimal toplamOdemeTutari(OrtTalep talep) {
+        if (talep == null || talep.getId() == null) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal toplam = getEntityManager().createQuery(
+                        "SELECT COALESCE(SUM(o.tutar), 0) FROM OrtTalepOdeme o " +
+                                "WHERE o.aktif=true AND o.ortTalep.id=:talepId",
+                        BigDecimal.class)
+                .setParameter("talepId", talep.getId())
+                .getSingleResult();
+        return toplam == null ? BigDecimal.ZERO : toplam;
     }
 }
