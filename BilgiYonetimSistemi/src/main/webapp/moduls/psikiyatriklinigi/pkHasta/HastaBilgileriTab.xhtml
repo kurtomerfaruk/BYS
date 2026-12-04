@@ -419,19 +419,32 @@
     </h:panelGroup>
 
     <p:outputLabel value="#{messages.sucIslediMiLabel}" for="@next"/>
+    <!--    <h:panelGroup>-->
+    <!--        <p:selectOneMenu value="#{pkHastaController.selected.herhangiBirSucIslediMi}"-->
+    <!--                         converter="omnifaces.SelectItemsConverter">-->
+    <!--            <f:selectItems value="#{enumSucIsleme.ALL_VALUES}"-->
+    <!--                           var="sucIsleme"-->
+    <!--                           itemLabel="#{sucIsleme.displayValue}"-->
+    <!--                           itemValue="#{sucIsleme}"/>-->
+    <!--            <p:ajax event="change" update="herhangiBirSucIslediMiAciklama"/>-->
+    <!--        </p:selectOneMenu>-->
+    <!--        <p:inputText id="herhangiBirSucIslediMiAciklama"-->
+    <!--                     value="#{pkHastaController.selected.herhangiBirSucIslediMiAciklama}"-->
+    <!--                     required="#{pkHastaController.selected.herhangiBirSucIslediMi eq 'DIGER'}"-->
+    <!--                     disabled="#{pkHastaController.selected.herhangiBirSucIslediMi ne 'DIGER'}"/>-->
+    <!--    </h:panelGroup>-->
     <h:panelGroup>
-        <p:selectOneMenu value="#{pkHastaController.selected.herhangiBirSucIslediMi}"
-                         converter="omnifaces.SelectItemsConverter">
-            <f:selectItems value="#{enumSucIsleme.ALL_VALUES}"
-                           var="sucIsleme"
-                           itemLabel="#{sucIsleme.displayValue}"
-                           itemValue="#{sucIsleme}"/>
-            <p:ajax event="change" update="herhangiBirSucIslediMiAciklama"/>
-        </p:selectOneMenu>
-        <p:inputText id="herhangiBirSucIslediMiAciklama"
-                     value="#{pkHastaController.selected.herhangiBirSucIslediMiAciklama}"
-                     required="#{pkHastaController.selected.herhangiBirSucIslediMi eq 'DIGER'}"
-                     disabled="#{pkHastaController.selected.herhangiBirSucIslediMi ne 'DIGER'}"/>
+        <p:selectCheckboxMenu value="#{pkHastaController.sucList}"
+                              converter="omnifaces.SelectItemsConverter"
+                              label="Suç Tanımları" multiple="true" filter="true"
+                              filterMatchMode="startsWith" styleClass="checkboxMenu">
+            <f:selectItems value="#{pkSucController.items}"
+                           var="sucs"
+                           itemValue="#{sucs}"
+                           itemLabel="#{sucs.tanim}"/>
+        </p:selectCheckboxMenu>
+        <p:inputText id="herhangiBirSucIslediMiAciklama" value="#{pkHastaController.selected.herhangiBirSucIslediMiAciklama}"
+                     title="#{messages.aciklamaText}"/>
     </h:panelGroup>
 
     <p:outputLabel value="#{messages.devamEdenMahkemesiVarMiLabel}" for="@next"/>

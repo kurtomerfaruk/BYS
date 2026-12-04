@@ -53,9 +53,10 @@ public class PkHastaService extends AbstractService<PkHasta> {
                        List<String> maddeKullananBireyler,
                        List<String> alkolKullananBireyler,
                        List<PkAileDurum> aileDurumList,
-                       List<PkKesiIzi> kesiIziList) {
+                       List<PkKesiIzi> kesiIziList,
+                       List<PkSuc> sucList) {
 
-        pkHasta = processAllUpdates(pkHasta, maddeList, maddeKullananBireyler, alkolKullananBireyler, aileDurumList, kesiIziList);
+        pkHasta = processAllUpdates(pkHasta, maddeList, maddeKullananBireyler, alkolKullananBireyler, aileDurumList, kesiIziList, sucList);
         edit(pkHasta);
     }
 
@@ -64,11 +65,13 @@ public class PkHastaService extends AbstractService<PkHasta> {
                                      List<String> maddeKullananBireyler,
                                      List<String> alkolKullananBireyler,
                                      List<PkAileDurum> aileDurumList,
-                                     List<PkKesiIzi> kesiIziList) {
+                                     List<PkKesiIzi> kesiIziList,
+                                     List<PkSuc> sucList) {
 
         pkHasta = checkPkMadde(pkHasta, maddeList);
         pkHasta = checkPkAileDurum(pkHasta, aileDurumList);
         pkHasta = checkPkKesiIzi(pkHasta, kesiIziList);
+        pkHasta = checkPkSuc(pkHasta, sucList);
         pkHasta.setAiledeMaddeKullanimiOlanBireyler(StringUtils.join(maddeKullananBireyler, "|"));
         pkHasta.setAiledeAlkolKullanimiOlanBirey(StringUtils.join(alkolKullananBireyler, "|"));
         return pkHasta;
@@ -155,6 +158,35 @@ public class PkHastaService extends AbstractService<PkHasta> {
                 newKeg.setPkKesiIzi(newGrubu);
                 newKeg.setSecili(true);
                 hastaKesiIziList.add(newKeg);
+            }
+        }
+
+        return pkHasta;
+    }
+
+    private PkHasta checkPkSuc(PkHasta pkHasta, List<PkSuc> sucList) {
+        if (sucList == null || sucList.isEmpty()) {
+            return pkHasta;
+        }
+
+        List<PkHastaSuc> pkHastaSucList = pkHasta.getPkHastaSucList();
+        Set<Integer> newGrubuIds = sucList.stream()
+                .map(PkSuc::getId)
+                .collect(Collectors.toSet());
+
+        Map<Integer, PkHastaSuc> existingMap = new HashMap<>();
+        for (PkHastaSuc pkHastaSuc : pkHastaSucList) {
+            existingMap.put(pkHastaSuc.getPkSuc().getId(), pkHastaSuc);
+            pkHastaSuc.setSecili(newGrubuIds.contains(pkHastaSuc.getPkSuc().getId()));
+        }
+
+        for (PkSuc newGrubu : sucList) {
+            if (!existingMap.containsKey(newGrubu.getId())) {
+                PkHastaSuc pkHastaSuc = new PkHastaSuc();
+                pkHastaSuc.setPkHasta(pkHasta);
+                pkHastaSuc.setPkSuc(newGrubu);
+                pkHastaSuc.setSecili(true);
+                pkHastaSucList.add(pkHastaSuc);
             }
         }
 

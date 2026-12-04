@@ -9,6 +9,7 @@ import tr.bel.gaziantep.bysweb.core.enums.BaseEnum;
  * @since 24.09.2026 14:21
  */
 @Getter
+@Deprecated
 public enum EnumPkSucIsleme implements BaseEnum {
 
     HAYIR("Hayır"),

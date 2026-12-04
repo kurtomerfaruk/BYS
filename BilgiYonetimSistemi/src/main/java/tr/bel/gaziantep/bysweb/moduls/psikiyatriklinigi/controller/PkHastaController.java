@@ -66,6 +66,9 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
     @Getter
     @Setter
     private List<PkKesiIzi> kesiIziList;
+    @Getter
+    @Setter
+    private List<PkSuc> sucList;
 
     public PkHastaController() {
         super(PkHasta.class);
@@ -106,6 +109,7 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
         alkolKullananBireyler = new ArrayList<>();
         aileDurumList = new ArrayList<>();
         kesiIziList = new ArrayList<>();
+        sucList = new ArrayList<>();
     }
 
     public void getTcKimlik() {
@@ -142,7 +146,7 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
                     return;
                 }
 
-                service.update(this.getSelected(), maddeList, maddeKullananBireyler, alkolKullananBireyler, aileDurumList, kesiIziList);
+                service.update(this.getSelected(), maddeList, maddeKullananBireyler, alkolKullananBireyler, aileDurumList, kesiIziList, sucList);
                 FacesUtil.successMessage(Constants.KAYIT_GUNCELLENDI);
             }
         } catch (Exception ex) {
@@ -182,6 +186,7 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
             aileDurumList = Function.filterAndCollect(this.getSelected().getPkHastaAileDurumList(), PkHastaAileDurum::isSecili,
                     PkHastaAileDurum::getPkAileDurum);
             kesiIziList = Function.filterAndCollect(this.getSelected().getPkHastaKesiIziList(), PkHastaKesiIzi::isSecili, PkHastaKesiIzi::getPkKesiIzi);
+            sucList = Function.filterAndCollect(this.getSelected().getPkHastaSucList(), PkHastaSuc::isSecili, PkHastaSuc::getPkSuc);
             maddeKullananBireyler = Arrays.asList(this.getSelected().getAiledeMaddeKullanimiOlanBireyler().split("\\|"));
             alkolKullananBireyler = Arrays.asList(this.getSelected().getAiledeAlkolKullanimiOlanBirey().split("\\|"));
         }
