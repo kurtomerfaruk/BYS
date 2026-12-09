@@ -4,10 +4,12 @@ import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJBException;
 import jakarta.el.ELContext;
 import jakarta.el.ValueExpression;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.ActionEvent;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.Getter;
@@ -24,6 +26,8 @@ import org.primefaces.model.SortMeta;
 import org.primefaces.model.Visibility;
 import tr.bel.gaziantep.bysweb.core.entity.BaseEntity;
 import tr.bel.gaziantep.bysweb.core.enums.BaseEnum;
+import tr.bel.gaziantep.bysweb.core.enums.bys.EnumRaporTuru;
+import tr.bel.gaziantep.bysweb.core.export.ExportService;
 import tr.bel.gaziantep.bysweb.core.service.AbstractService;
 import tr.bel.gaziantep.bysweb.core.utils.*;
 import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.entity.SyKolon;
@@ -32,6 +36,8 @@ import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.entity.SyKullaniciKolon;
 import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.service.SyKolonService;
 import tr.bel.gaziantep.bysweb.moduls.sistemyonetimi.service.SyKullaniciKolonService;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
@@ -59,6 +65,8 @@ public abstract class AbstractController<T> implements Serializable {
     private SyKullaniciKolonService syKullaniciKolonService;
     @Inject
     private SyKolonService syKolonService;
+    @Inject
+    private ExportService exportService;
 
 
     private Class<T> itemClass;
@@ -522,4 +530,53 @@ public abstract class AbstractController<T> implements Serializable {
         syKullaniciKolonService.edit(kullaniciKolon);
         kullaniciKolons = syKullaniciKolonService.findByKullaniciByTablo(kullaniciKolon.getSyKullanici(), tableName);
     }
+
+    public void export(EnumRaporTuru reportType) {
+        try {
+            DataTable dataTable = (DataTable) FacesContext.getCurrentInstance().getViewRoot().findComponent(tableName + "ListForm:datalist:datalist");
+            byte[] raporBytes = exportService.export(reportType, dataTable, kullaniciKolons, itemClass);
+
+            if (raporBytes == null || raporBytes.length == 0) {
+                FacesUtil.addErrorMessage("Rapor verisi bulunamadı.");
+                return;
+            }
+
+            if (reportType.equals(EnumRaporTuru.PDF)) {
+                FacesContext.getCurrentInstance()
+                        .getExternalContext()
+                        .getSessionMap()
+                        .put("pdfData", raporBytes);
+            } else {
+                String fileName = "rapor." + (reportType.equals(EnumRaporTuru.XLS) ? "xlsx" : reportType.name().toLowerCase());
+                downloadFile(raporBytes, fileName, reportType);
+            }
+        } catch (Exception ex) {
+            log.error("Export hatası", ex);
+            FacesUtil.addErrorMessage("Rapor oluşturulurken hata oluştu: " + ex.getMessage());
+        }
+    }
+
+    private void downloadFile(byte[] content, String fileName, EnumRaporTuru reportType) {
+        try {
+            FacesContext facesContext = FacesContext.getCurrentInstance();
+            ExternalContext externalContext = facesContext.getExternalContext();
+            HttpServletResponse response = (HttpServletResponse) externalContext.getResponse();
+
+            response.reset();
+            response.setContentType(Function.getContentType(reportType));
+            response.setHeader("Content-Disposition",
+                    "attachment; filename=\"" + fileName + "\"");
+            response.setContentLength(content.length);
+
+            OutputStream output = response.getOutputStream();
+            output.write(content);
+            output.flush();
+
+            facesContext.responseComplete();
+        } catch (IOException e) {
+            throw new RuntimeException("Dosya indirme hatası: " + e.getMessage(), e);
+        }
+    }
+
+
 }

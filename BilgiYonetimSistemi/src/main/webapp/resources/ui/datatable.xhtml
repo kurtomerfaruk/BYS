@@ -33,6 +33,7 @@
     <composite:attribute name="frozenColumns"/>
     <composite:attribute name="scrollWidth" default="auto"/>
     <composite:attribute name="widgetVar" default="datalistWidget"/>
+    <composite:attribute name="exportFileName" required="false" default="DataExport"/>
 </composite:interface>
 
 
@@ -112,19 +113,21 @@
 
         <f:facet name="paginatorBottomRight">
 
+            <p:commandButton icon="pi pi-file-excel" actionListener="#{cc.attrs.controller.export('XLS')}" ajax="false"/>
+
             <h:commandLink>
                 <p:graphicImage name="images/excel.png" width="24"/>
-                <p:dataExporter type="xlsxstream" target="#{cc.attrs.id}" fileName="DataExport" encoding="CP1254" visibleOnly="true"
+                <p:dataExporter type="xlsxstream" target="#{cc.attrs.id}" fileName="#{cc.attrs.exportFileName}" encoding="CP1254" visibleOnly="true"
                                 options="#{cc.attrs.controller.excelOpt}"/>
             </h:commandLink>
             <h:commandLink>
                 <p:graphicImage name="images/csv.png" width="24"/>
-                <p:dataExporter type="csv" target="#{cc.attrs.id}" fileName="DataExport" encoding="CP1254" visibleOnly="true"/>
+                <p:dataExporter type="csv" target="#{cc.attrs.id}" fileName="#{cc.attrs.exportFileName}" encoding="CP1254" visibleOnly="true"/>
             </h:commandLink>
 
             <h:commandLink>
                 <p:graphicImage name="images/xml.png" width="24"/>
-                <p:dataExporter type="xml" target="#{cc.attrs.id}" fileName="DataExport" encoding="CP1254" visibleOnly="true"/>
+                <p:dataExporter type="xml" target="#{cc.attrs.id}" fileName="#{cc.attrs.exportFileName}" encoding="CP1254" visibleOnly="true"/>
             </h:commandLink>
 
         </f:facet>

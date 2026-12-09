@@ -2,6 +2,7 @@ package tr.bel.gaziantep.bysweb.core.utils;
 
 import org.apache.commons.io.FilenameUtils;
 import org.primefaces.model.file.UploadedFile;
+import tr.bel.gaziantep.bysweb.core.enums.bys.EnumRaporTuru;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -30,6 +31,17 @@ public class Function {
             }
         }
         return null;
+    }
+
+    public static Class<?> getFieldType(Class<?> clazz, String fieldPath) throws Exception {
+        Class<?> currentClass = clazz;
+
+        for (String fieldName : fieldPath.split("\\.")) {
+            Field field = currentClass.getDeclaredField(fieldName);
+            currentClass = field.getType();
+        }
+
+        return currentClass;
     }
 
     public static <T> Object pkFieldValue(T selected) {
@@ -116,5 +128,27 @@ public class Function {
         if (password == null) return false;
         String pattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}$";
         return Pattern.matches(pattern, password);
+    }
+
+    public static String getFileExtension(EnumRaporTuru reportType) {
+        return switch (reportType) {
+            case PDF -> ".pdf";
+            case XLS -> ".xlsx";
+            case CSV -> ".csv";
+            case DOCX -> ".docx";
+            case PPT -> ".pptx";
+            default -> ".pdf";
+        };
+    }
+
+    public static String getContentType(EnumRaporTuru reportType) {
+        return switch (reportType) {
+            case PDF -> "application/pdf";
+            case XLS -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            case CSV -> "text/csv";
+            case DOCX -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            case PPT -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+            default -> "application/pdf";
+        };
     }
 }

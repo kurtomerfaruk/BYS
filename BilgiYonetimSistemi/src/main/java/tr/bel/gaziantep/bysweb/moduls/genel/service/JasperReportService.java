@@ -8,6 +8,7 @@ import net.sf.jasperreports.engine.export.JRCsvExporter;
 import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter;
 import net.sf.jasperreports.engine.type.HorizontalTextAlignEnum;
 import net.sf.jasperreports.engine.type.ModeEnum;
+import net.sf.jasperreports.engine.type.TextAdjustEnum;
 import net.sf.jasperreports.engine.type.VerticalTextAlignEnum;
 import net.sf.jasperreports.export.*;
 import tr.bel.gaziantep.bysweb.core.enums.bys.EnumRaporTuru;
@@ -134,6 +135,7 @@ public class JasperReportService {
             text.setHeight(15);
             text.setHorizontalTextAlign(HorizontalTextAlignEnum.LEFT);
             text.setVerticalTextAlign(VerticalTextAlignEnum.MIDDLE);
+            text.setTextAdjust(TextAdjustEnum.STRETCH_HEIGHT);
             text.setExpression(new JRDesignExpression("$F{" + kolon.getAlanAdi() + "}"));
             text.setBlankWhenNull(true);
             text.setPdfEncoding(Constants.CP1254);
