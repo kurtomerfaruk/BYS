@@ -122,10 +122,12 @@ public class EyDinamikPrint extends AbstractReportController {
             // whereType A = All C = Custom
             if (StringUtil.isBlank(whereClause)) {
                 parameterMap.put("whereType", "A");
+                parameterMap.put("whereClause", " 1=1 ");
             } else {
                 parameterMap.put("whereType", "C");
+                parameterMap.put("whereClause", whereClause);
             }
-            parameterMap.put("whereClause", whereClause);
+
 
             setExportOption(raporTuru);
 
