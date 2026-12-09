@@ -75,7 +75,7 @@
                                     </p:selectOneMenu>
                                     <p:selectOneMenu id="ilce" value="#{eyDinamikPrint.dynamicReportModel.value}" filter="true"
                                                      converter="omnifaces.SelectItemsConverter"
-                                                     rendered="#{eyDinamikPrint.dynamicReportModel.columnKey eq 'G.ILCE_ID'}">
+                                                     rendered="#{eyDinamikPrint.dynamicReportModel.columnKey eq 'G.GNLILCE_ID'}">
                                         <f:selectItem itemValue="#{null}" itemLabel="#{messages.tumuText}"/>
                                         <f:selectItems value="#{gnlIlceController.getIlceByIl()}"
                                                        var="ilces"
@@ -84,7 +84,7 @@
                                     </p:selectOneMenu>
                                     <p:selectOneMenu id="mahalle" value="#{eyDinamikPrint.dynamicReportModel.value}" filter="true"
                                                      converter="omnifaces.SelectItemsConverter"
-                                                     rendered="#{eyDinamikPrint.dynamicReportModel.columnKey  eq 'G.MAHALLE_ID'}">
+                                                     rendered="#{eyDinamikPrint.dynamicReportModel.columnKey  eq 'G.GNLMAHALLE_ID'}">
                                         <f:selectItem itemValue="#{null}" itemLabel="#{messages.tumuText}"/>
                                         <f:selectItems value="#{gnlMahalleController.items}"
                                                        var="mahallelers"

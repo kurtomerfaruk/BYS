@@ -65,8 +65,8 @@ public class EyDinamikPrint extends AbstractReportController {
         columns = new LinkedHashMap<>();
         columns.put("G.CINSIYET", "Cinsiyet");
         columns.put("EK.ANKET_DURUMU", "Anket Durumu");
-        columns.put("G.ILCE_ID", "İlçe");
-        columns.put("G.MAHALLE_ID", "Mahalle");
+        columns.put("G.GNLILCE_ID", "İlçe");
+        columns.put("G.GNLMAHALLE_ID", "Mahalle");
         columns.put("G.MEDENI_DURUM", "Medeni Durum");
         columns.put("G.DURUM", "Durum");
         columns.put("G.EGITIM_DURUMU", "Eğitim");
