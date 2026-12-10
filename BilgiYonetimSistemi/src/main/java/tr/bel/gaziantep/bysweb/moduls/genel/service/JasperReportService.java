@@ -55,13 +55,13 @@ public class JasperReportService {
 
         JasperDesign design = new JasperDesign();
         design.setName("dynamic_report");
-        design.setPageWidth(595);
-        design.setPageHeight(842);
+        design.setPageWidth(842);
+        design.setPageHeight(595);
         design.setColumnWidth(555);
-        design.setLeftMargin(20);
-        design.setRightMargin(20);
-        design.setTopMargin(20);
-        design.setBottomMargin(20);
+        design.setLeftMargin(10);
+        design.setRightMargin(10);
+        design.setTopMargin(10);
+        design.setBottomMargin(10);
 
         design.setQuery(new JRDesignQuery());
 

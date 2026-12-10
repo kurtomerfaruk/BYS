@@ -363,12 +363,10 @@ public class GnlRaporPrint implements java.io.Serializable {
         gnlRaporDto.setGruplamaYapilsin(!gruplamaDtoList.isEmpty());
 
         if (raporParametreleri != null && !raporParametreleri.isEmpty()) {
-
-
             List<GnlRaporParametreDegeriDto> paramDtoList = new ArrayList<>();
             for (GnlRaporParametre param : raporParametreleri) {
                 String deger = parametreDegerleri.get(param.getId());
-                if ((deger != null && !deger.trim().isEmpty()) || StringUtil.isNotBlank(param.getSqlKosul())) {
+                if ((deger != null && StringUtil.isNotBlank(deger.trim())) || StringUtil.isNotBlank(param.getSqlKosul())) {
                     GnlRaporParametreDegeriDto dto = new GnlRaporParametreDegeriDto();
                     dto.setParametreId(param.getId());
                     dto.setParametreAdi(param.getParametreAdi());

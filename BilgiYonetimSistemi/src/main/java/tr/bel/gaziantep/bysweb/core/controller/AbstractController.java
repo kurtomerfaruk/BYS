@@ -203,6 +203,7 @@ public abstract class AbstractController<T> implements Serializable {
         if (excelOpt == null) {
             excelOpt = new ExcelOptions();
             excelOpt.setStronglyTypedCells(false);
+            excelOpt.setAutoSizeColumn(false);
         }
         return excelOpt;
     }
