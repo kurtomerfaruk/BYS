@@ -63,6 +63,12 @@
                                  rendered="#{syKullaniciController.hasPermission('ststok:sil')}">
                     <p:confirm header="#{messages.ConfirmationHeader}" message="#{messages.ConfirmDeleteMessage}" icon="pi pi-warning"/>
                 </p:commandButton>
+                <p:commandButton id="importButton" styleClass="ui-button-help" icon="pi pi-file-import" pt:data-tooltip="#{messages.buttonIceriAktar}"
+                                 actionListener="#{stStokImportController.clear}"
+                                 process="@this" update=":StStokImportForm"
+                                 oncomplete="PF('StStokImportDialog').show()"
+                                 onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                 rendered="#{syKullaniciController.hasPermission('ststok:aktar')}"/>
             </f:facet>
 
         </coco:datatable>

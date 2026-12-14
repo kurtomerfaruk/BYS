@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+
+<ui:composition>
+
+    <p:dialog widgetVar="StStokImportDialog"
+              id="StStokImportDialogId"
+              modal="true"
+              resizable="true"
+              closeOnEscape="true"
+              header="#{messages.stokKartiIceriAktarText}"
+              appendTo="@(body)"
+              responsive="true"
+              fitViewport="true"
+              position="top"
+              style="max-width:1024px;">
+
+        <h:form id="StStokImportForm">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <p:commandButton value="#{messages.buttonSablonIndir}" icon="pi pi-download"
+                                         styleClass="ui-button-info" ajax="false"
+                                         actionListener="#{stStokImportController.prepareTemplate}">
+                            <p:fileDownload value="#{stStokImportController.template}"/>
+                        </p:commandButton>
+                    </div>
+
+                    <p:fileUpload listener="#{stStokImportController.upload}"
+                                  mode="advanced"
+                                  auto="true"
+                                  multiple="false"
+                                  dragDropSupport="true"
+                                  label="#{messages.dosyaSecText}"
+                                  uploadLabel="#{messages.buttonYukle}"
+                                  cancelLabel="#{messages.buttonIptal}"
+                                  update="@form,:growl"
+                                  styleClass="mb-3">
+                        <p:validateFile allowTypes="/(\.|\/)(xlsx|xls)$/" sizeLimit="10000000"/>
+                    </p:fileUpload>
+
+                    <p:panel id="previewPanel" rendered="#{not empty stStokImportController.rows}"
+                             header="#{messages.onizlemeText}" styleClass="w-100">
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                            <span class="fw-bold">
+                                <i class="pi pi-file-excel me-1"></i>
+                                <h:outputText value="#{stStokImportController.fileName}"/>
+                            </span>
+                            <span class="badge bg-secondary">
+                                Aktarılacak Toplam : #{stStokImportController.rows.size()}
+                            </span>
+                            <span class="badge bg-success">
+                                Geçerli : #{stStokImportController.validCount}
+                            </span>
+                            <span class="badge bg-danger">
+                               Hatalı : #{stStokImportController.invalidCount}
+                            </span>
+                        </div>
+
+                        <p:dataTable id="previewTable"
+                                     value="#{stStokImportController.rows}"
+                                     var="row"
+                                     scrollable="true"
+                                     scrollHeight="360"
+                                     rows="25"
+                                     paginator="true"
+                                     rowStyleClass="#{row.valid ? '' : 'table-danger'}"
+                                     emptyMessage="#{messages.kayitBulunamadi}"
+                                     styleClass="w-100">
+
+                            <p:column headerText="#{messages.siraNoText}" style="width:60px">
+                                <h:outputText value="#{row.rowNumber}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.malzemeKoduText}" style="width:130px">
+                                <h:outputText value="#{row.malzemeKodu}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.stokKoduText}" style="width:130px">
+                                <h:outputText value="#{row.stokKodu}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.stokAdiText}" style="width:220px">
+                                <h:outputText value="#{row.stokAdi}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.kategoriText}" style="width:130px">
+                                <h:outputText value="#{row.kategoriAdi}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.birimText}" style="width:90px">
+                                <h:outputText value="#{row.birimAdi}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.kdvOraniText}" style="width:60px">
+                                <h:outputText value="#{row.kdvOraniText}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.kritikStokText}" style="width:80px">
+                                <h:outputText value="#{row.kritikStokText}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.barkodText}" style="width:120px">
+                                <h:outputText value="#{row.barkod}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.seriNoTakibiText}" style="width:70px">
+                                <h:outputText value="#{row.seriNoTakibiText}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.sktTakibiText}" style="width:70px">
+                                <h:outputText value="#{row.sktTakibiText}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.durumText}" style="width:100px">
+                                <i class="#{row.valid ? 'pi pi-check-circle text-success' : 'pi pi-times-circle text-danger'}"></i>
+                                <h:outputText value="#{row.valid ? 'Geçerli' : 'Hatalı'}"
+                                              styleClass="ms-1 small"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.hataText}" style="width:320px">
+                                <h:outputText value="#{row.message}" styleClass="text-danger small"/>
+                            </p:column>
+
+                        </p:dataTable>
+                    </p:panel>
+                </div><!-- end card-body -->
+                <div class="card-footer">
+                    <div class="float-end">
+                        <p:commandButton value="#{messages.buttonIceriAktar}" icon="pi pi-upload"
+                                         styleClass="ui-button-success"
+                                         actionListener="#{stStokImportController.importRows}"
+                                         disabled="#{stStokImportController.validCount == 0}"
+                                         update=":StStokImportForm,:StStokListForm:datalist:datalist,:growl"
+                                         onstart="PF('Loading').show()"
+                                         onsuccess="PF('Loading').hide()"/>
+                        <p:commandButton value="#{messages.buttonTemizle}" icon="pi pi-trash"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{stStokImportController.clear}"
+                                         process="@this" immediate="true"
+                                         update=":StStokImportForm,:growl"/>
+                        <p:commandButton value="#{messages.buttonKapat}" icon="pi pi-times"
+                                         styleClass="ui-button-danger"
+                                         actionListener="#{stStokImportController.clear}"
+                                         process="@this" immediate="true"
+                                         update=":StStokImportForm,:growl"
+                                         onclick="PF('StStokImportDialog').hide()"/>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+
+    </p:dialog>
+
+</ui:composition>
+
+</html>

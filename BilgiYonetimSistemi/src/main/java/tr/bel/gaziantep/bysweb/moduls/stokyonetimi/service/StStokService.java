@@ -293,7 +293,7 @@ public class StStokService extends AbstractService<StStok> {
                         String.class)
                 .setMaxResults(100)
                 .getResultList();
-        return incrementCode(codes, "00001");
+        return incrementCode(codes, "150.01.01.01");
     }
 
     public String getNextStokKodu() {
@@ -375,14 +375,43 @@ public class StStokService extends AbstractService<StStok> {
         return prefix + String.format("%0" + padLength + "d", Long.parseLong(bestCode.substring(prefix.length())) + 1);
     }
 
-    private String incrementDotCode(String code) {
+    public String incrementMalzemeKodu(String code) {
+        if (code == null || code.isBlank()) {
+            return getNextMalzemeKodu();
+        }
+        String trimmed = code.trim();
+        if (trimmed.contains(".")) {
+            return incrementDotCode(trimmed);
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^(.*?)(\\d+)$").matcher(trimmed);
+        if (matcher.matches()) {
+            String prefix = matcher.group(1);
+            String number = matcher.group(2);
+            return prefix + String.format("%0" + number.length() + "d", Long.parseLong(number) + 1);
+        }
+        return trimmed;
+    }
+
+    public String incrementDotCode(String code) {
         String[] parts = code.split("\\.");
-        int lastIndex = parts.length - 1;
         try {
-            int lastValue = Integer.parseInt(parts[lastIndex]);
-            int width = parts[lastIndex].length();
-            parts[lastIndex] = String.format("%0" + width + "d", lastValue + 1);
-            return String.join(".", parts);
+            int index = parts.length - 1;
+            while (index >= 0) {
+                int width = parts[index].length();
+
+                int maxValue = (int) Math.pow(10, width) - 1;
+                int value = Integer.parseInt(parts[index]);
+                if (value < maxValue) {
+                    parts[index] = String.format("%0" + width + "d", value + 1);
+                    for (int resetIndex = index + 1; resetIndex < parts.length; resetIndex++) {
+                        int resetWidth = parts[resetIndex].length();
+                        parts[resetIndex] = String.format("%0" + resetWidth + "d", 1);
+                    }
+                    return String.join(".", parts);
+                }
+                index--;
+            }
+            return code;
         } catch (NumberFormatException e) {
             return code;
         }
