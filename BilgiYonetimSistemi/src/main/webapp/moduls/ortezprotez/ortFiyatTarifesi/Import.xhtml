@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+
+<ui:composition>
+
+    <p:dialog widgetVar="OrtFiyatTarifesiImportDialog"
+              id="OrtFiyatTarifesiImportDialogId"
+              modal="true"
+              resizable="true"
+              closeOnEscape="true"
+              header="İçeri Aktar"
+              appendTo="@(body)"
+              responsive="true"
+              fitViewport="true"
+              position="top"
+              style="max-width:1024px;">
+
+        <h:form id="OrtFiyatTarifesiImportForm">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <p:commandButton value="#{messages.buttonSablonIndir}" icon="pi pi-download"
+                                         styleClass="ui-button-info" ajax="false"
+                                         actionListener="#{ortFiyatTarifesiImportController.prepareTemplate}">
+                            <p:fileDownload value="#{ortFiyatTarifesiImportController.template}"/>
+                        </p:commandButton>
+                    </div>
+
+                    <p:fileUpload listener="#{ortFiyatTarifesiImportController.upload}"
+                                  mode="advanced"
+                                  auto="true"
+                                  multiple="false"
+                                  dragDropSupport="true"
+                                  label="#{messages.dosyaSecText}"
+                                  uploadLabel="#{messages.buttonYukle}"
+                                  cancelLabel="#{messages.buttonIptal}"
+                                  update="@form,:growl"
+                                  styleClass="mb-3">
+                        <p:validateFile allowTypes="/(\.|\/)(xlsx|xls)$/" sizeLimit="10000000"/>
+                    </p:fileUpload>
+
+                    <p:panel id="previewPanel" rendered="#{not empty ortFiyatTarifesiImportController.rows}"
+                             header="#{messages.onizlemeText}" styleClass="w-100">
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                            <span class="fw-bold">
+                                <i class="pi pi-file-excel me-1"></i>
+                                <h:outputText value="#{ortFiyatTarifesiImportController.fileName}"/>
+                            </span>
+                            <span class="badge bg-secondary">
+                                Aktarılacak Toplam : #{ortFiyatTarifesiImportController.rows.size()}
+                            </span>
+                            <span class="badge bg-success">
+                                Geçerli : #{ortFiyatTarifesiImportController.validCount}
+                            </span>
+                            <span class="badge bg-danger">
+                                Hatalı : #{ortFiyatTarifesiImportController.invalidCount}
+                            </span>
+                            <span class="badge bg-info">
+                                Fiyat Tarifesi güncellenecek : #{ortFiyatTarifesiImportController.updateCount}
+                            </span>
+                        </div>
+
+                        <p:dataTable id="previewTable"
+                                     value="#{ortFiyatTarifesiImportController.rows}"
+                                     var="row"
+                                     scrollable="true"
+                                     scrollHeight="360"
+                                     rows="25"
+                                     paginator="true"
+                                     rowStyleClass="#{row.valid ? '' : 'table-danger'}"
+                                     emptyMessage="#{messages.kayitBulunamadi}"
+                                     styleClass="w-100">
+
+                            <p:column headerText="#{messages.siraNoText}" style="width:60px">
+                                <h:outputText value="#{row.rowNumber}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.yilText}" style="width:90px">
+                                <h:outputText value="#{row.yearText}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.fiyatText}" style="width:130px">
+                                <h:outputText value="#{row.priceText}"/>
+                            </p:column>
+
+                            <p:column headerText="Aktarım İşlemi" style="width:120px">
+                                <h:outputText value="#{row.update ? 'Güncelleme' : 'Yeni Kayıt'}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.aciklamaText}" style="width:260px">
+                                <h:outputText value="#{row.description}"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.durumText}" style="width:100px">
+                                <i class="#{row.valid ? 'pi pi-check-circle text-success' : 'pi pi-times-circle text-danger'}"></i>
+                                <h:outputText value="#{row.valid ? 'Geçerli' : 'Hatalı'}"
+                                              styleClass="ms-1 small"/>
+                            </p:column>
+
+                            <p:column headerText="#{messages.hataText}" style="width:320px">
+                                <h:outputText value="#{row.message}" styleClass="text-danger small"/>
+                            </p:column>
+
+                        </p:dataTable>
+                    </p:panel>
+                </div><!-- end card-body -->
+                <div class="card-footer">
+                    <div class="float-end">
+                        <p:commandButton value="#{messages.buttonIceriAktar}" icon="pi pi-upload"
+                                         styleClass="ui-button-success"
+                                         actionListener="#{ortFiyatTarifesiImportController.importRows}"
+                                         disabled="#{ortFiyatTarifesiImportController.validCount == 0}"
+                                         update=":OrtFiyatTarifesiImportForm,:OrtFiyatTarifesiListForm:datalist:datalist,:growl"
+                                         onstart="PF('Loading').show()"
+                                         onsuccess="PF('Loading').hide()"/>
+                        <p:commandButton value="#{messages.buttonTemizle}" icon="pi pi-trash"
+                                         styleClass="ui-button-warning"
+                                         actionListener="#{ortFiyatTarifesiImportController.clear}"
+                                         process="@this" immediate="true"
+                                         update=":OrtFiyatTarifesiImportForm,:growl"/>
+                        <p:commandButton value="#{messages.buttonKapat}" icon="pi pi-times"
+                                         styleClass="ui-button-danger"
+                                         actionListener="#{ortFiyatTarifesiImportController.clear}"
+                                         process="@this" immediate="true"
+                                         update=":OrtFiyatTarifesiImportForm,:growl"
+                                         onclick="PF('OrtFiyatTarifesiImportDialog').hide()"/>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+
+    </p:dialog>
+
+</ui:composition>
+
+</html>

@@ -82,62 +82,6 @@
                                                    value="Talepler"/>
                                 </li>
                             </ui:fragment>
-
-                            <!--                                <ui:fragment rendered="#{syKullaniciController.hasPermission('ortbasvuru:goster')}">-->
-                            <!--                                    <li class="slide">-->
-                            <!--                                        <p:commandLink styleClass="side-menu__item sublevel2"-->
-                            <!--                                                       actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortBasvuru/index')}"-->
-                            <!--                                                       update="myPanel,:growl"-->
-                            <!--                                                       onstart="PF('Loading').show()"-->
-                            <!--                                                       onsuccess="PF('Loading').hide()"-->
-                            <!--                                                       value="Başvuru Listesi"/>-->
-                            <!--                                    </li>-->
-                            <!--                                </ui:fragment>-->
-
-                            <!--                                <ui:fragment rendered="#{syKullaniciController.hasPermission('ortmalzemetalep:goster')}">-->
-                            <!--                                    <li class="slide">-->
-                            <!--                                        <p:commandLink styleClass="side-menu__item sublevel2"-->
-                            <!--                                                       actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortMalzemeTalep/index')}"-->
-                            <!--                                                       update="myPanel,:growl"-->
-                            <!--                                                       onstart="PF('Loading').show()"-->
-                            <!--                                                       onsuccess="PF('Loading').hide()"-->
-                            <!--                                                       value="Malzeme Talep Listesi"/>-->
-                            <!--                                    </li>-->
-                            <!--                                </ui:fragment>-->
-
-                            <!--                                <ui:fragment rendered="#{syKullaniciController.hasPermission('ortolcu:goster')}">-->
-                            <!--                                    <li class="slide">-->
-                            <!--                                        <p:commandLink styleClass="side-menu__item sublevel2"-->
-                            <!--                                                       actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortOlcu/index')}"-->
-                            <!--                                                       update="myPanel,:growl"-->
-                            <!--                                                       onstart="PF('Loading').show()"-->
-                            <!--                                                       onsuccess="PF('Loading').hide()"-->
-                            <!--                                                       value="Ölçü Listesi"/>-->
-                            <!--                                    </li>-->
-                            <!--                                </ui:fragment>-->
-
-                            <!--                                <ui:fragment rendered="#{syKullaniciController.hasPermission('ortfiziktedavi:goster')}">-->
-                            <!--                                    <li class="slide">-->
-                            <!--                                        <p:commandLink styleClass="side-menu__item sublevel2"-->
-                            <!--                                                       actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortFizikTedavi/index')}"-->
-                            <!--                                                       update="myPanel,:growl"-->
-                            <!--                                                       onstart="PF('Loading').show()"-->
-                            <!--                                                       onsuccess="PF('Loading').hide()"-->
-                            <!--                                                       value="Fizik Tedavi Listesi"/>-->
-                            <!--                                    </li>-->
-                            <!--                                </ui:fragment>-->
-
-                            <!--                                <ui:fragment rendered="#{syKullaniciController.hasPermission('ortrandevu:goster')}">-->
-                            <!--                                    <li class="slide">-->
-                            <!--                                        <p:commandLink styleClass="side-menu__item sublevel2"-->
-                            <!--                                                       actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortRandevu/index')}"-->
-                            <!--                                                       update="myPanel,:growl"-->
-                            <!--                                                       onstart="PF('Loading').show()"-->
-                            <!--                                                       onsuccess="PF('Loading').hide()"-->
-                            <!--                                                       value="Randevu Listesi"/>-->
-                            <!--                                    </li>-->
-                            <!--                                </ui:fragment>-->
-
                         </ul>
                     </li>
                 </ui:fragment>
@@ -158,6 +102,17 @@
                                                    onstart="PF('Loading').show()"
                                                    onsuccess="PF('Loading').hide()"
                                                    value="Cihaz Listesi"/>
+                                </li>
+                            </ui:fragment>
+
+                            <ui:fragment rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:goster')}">
+                                <li class="slide">
+                                    <p:commandLink styleClass="side-menu__item sublevel2"
+                                                   actionListener="#{menuController.setPageLink('/moduls/ortezprotez/ortFiyatTarifesi/index')}"
+                                                   update="myPanel,:growl"
+                                                   onstart="PF('Loading').show()"
+                                                   onsuccess="PF('Loading').hide()"
+                                                   value="Fiyat Tarifesi"/>
                                 </li>
                             </ui:fragment>
 

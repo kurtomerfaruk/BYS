@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:coco="jakarta.faces.composite/ui">
+
+<ui:composition>
+
+    <coco:editpage id="OrtFiyatTarifesiEditForm"
+                   model="#{ortFiyatTarifesiController.selected}"
+                   widgetVar="OrtFiyatTarifesiEditDialog"
+                   actionListener="#{ortFiyatTarifesiController.save}"
+                   listForm="OrtFiyatTarifesiListForm">
+
+        <p:outputLabel value="#{messages.yilLabel}" for="@next"/>
+        <p:inputText value="#{ortFiyatTarifesiController.selected.yil}" title="#{messages.yilText}"
+                     required="true" maxlength="4" styleClass="text-end">
+            <p:keyFilter mask="int"/>
+        </p:inputText>
+
+        <p:outputLabel value="#{messages.fiyatLabel}" for="@next"/>
+        <p:inputText value="#{ortFiyatTarifesiController.selected.fiyat}" title="#{messages.fiyatText}"
+                     required="true" maxlength="100"/>
+
+        <p:outputLabel value="#{messages.aciklamaLabel}" for="@next"/>
+        <p:inputTextarea rows="4" value="#{ortFiyatTarifesiController.selected.aciklama}"
+                         title="#{messages.aciklamaText}" styleClass="w-100" autoResize="false" maxlength="2000"/>
+
+    </coco:editpage>
+
+</ui:composition>
+
+</html>

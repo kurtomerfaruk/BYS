@@ -20,6 +20,7 @@ import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration;
 import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlAramaModul;
+import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.moduls.engelsizler.entity.EyEngelGrubu;
 import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlIlce;
 import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlKisi;
@@ -84,7 +85,7 @@ public class GnlAramaReportOld implements Serializable {
             FacesContext fc = FacesContext.getCurrentInstance();
             ExternalContext ec = fc.getExternalContext();
             ec.responseReset();
-            ec.setResponseContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            ec.setResponseContentType(Constants.XLS_TEMPLATE_CONTENT_TYPE);
             ec.setResponseHeader("Content-Disposition", "attachment; filename=\"rapor.xlsx\"");
 
 

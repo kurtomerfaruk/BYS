@@ -37,8 +37,6 @@ public class StStokImportController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private static final String TEMPLATE_FILE_NAME = "stok-karti-sablonu.xlsx";
-    private static final String TEMPLATE_CONTENT_TYPE =
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     @Inject
     private StStokImportService importService;
@@ -57,7 +55,7 @@ public class StStokImportController implements Serializable {
         byte[] content = importService.createTemplate();
         template = DefaultStreamedContent.builder()
                 .name(TEMPLATE_FILE_NAME)
-                .contentType(TEMPLATE_CONTENT_TYPE)
+                .contentType(Constants.XLS_TEMPLATE_CONTENT_TYPE)
                 .stream(() -> new ByteArrayInputStream(content))
                 .build();
     }

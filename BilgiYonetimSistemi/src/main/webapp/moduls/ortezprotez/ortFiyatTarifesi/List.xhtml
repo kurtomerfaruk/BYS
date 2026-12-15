@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                xmlns:pt="jakarta.faces.passthrough"
+                xmlns:coco="jakarta.faces.composite/ui">
+
+    <h:form id="OrtFiyatTarifesiListForm" styleClass="form-height">
+
+        <p:contextMenu id="OrtFiyatTarifesiDataTableContextMenu" for="datalist:datalist">
+            <p:menuitem value="#{messages.buttonEkle}"
+                        onclick="document.getElementById('OrtFiyatTarifesiListForm:datalist:datalist:createButton').click();"
+                        icon="pi pi-plus" rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:ekle')}"/>
+            <p:menuitem value="#{messages.buttonGuncelle}"
+                        onclick="document.getElementById('OrtFiyatTarifesiListForm:datalist:datalist:editButton').click();"
+                        icon="pi pi-pencil" rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:guncelle')}"/>
+            <p:menuitem value="#{messages.buttonDetay}"
+                        onclick="document.getElementById('OrtFiyatTarifesiListForm:datalist:datalist:viewButton').click();"
+                        icon="pi pi-search"/>
+            <p:menuitem value="#{messages.buttonSil}"
+                        onclick="document.getElementById('OrtFiyatTarifesiListForm:datalist:datalist:deleteButton').click();"
+                        icon="pi pi-trash" rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:sil')}"/>
+        </p:contextMenu>
+
+        <coco:datatable id="datalist"
+                        value="#{ortFiyatTarifesiController.lazyItems}"
+                        rowKey="#{item.id}"
+                        selection="#{ortFiyatTarifesiController.selected}"
+                        filtered="#{ortFiyatTarifesiController.filtered}"
+                        rowselect=":OrtFiyatTarifesiListForm:datalist:datalist:createButton,:OrtFiyatTarifesiListForm:datalist:datalist:viewButton,:OrtFiyatTarifesiListForm:datalist:datalist:editButton,:OrtFiyatTarifesiListForm:datalist:datalist:deleteButton"
+                        rowDblselect="document.getElementById('OrtFiyatTarifesiListForm:datalist:datalist:editButton').click()"
+                        contextMenu=":OrtFiyatTarifesiListForm:datalist:datalist:createButton :OrtFiyatTarifesiListForm:datalist:datalist:viewButton :OrtFiyatTarifesiListForm:datalist:datalist:editButton :OrtFiyatTarifesiListForm:datalist:datalist:deleteButton"
+                        selectListener="#{ortFiyatTarifesiController.resetParents}"
+                        controller="#{ortFiyatTarifesiController}"
+                        header="#{messages.fiyatTarifeListesi}">
+
+            <p:ajax event="colResize" listener="#{ortFiyatTarifesiController.onResize}"/>
+
+            <f:facet name="paginatorBottomLeft">
+                <p:commandButton id="createButton" styleClass="ui-button-primary" icon="pi pi-plus" pt:data-tooltip="#{messages.buttonEkle}"
+                                 actionListener="#{ortFiyatTarifesiController.prepareCreate}"
+                                 update=":OrtFiyatTarifesiCreateForm:OrtFiyatTarifesiCreateForm"
+                                 oncomplete="PF('OrtFiyatTarifesiCreateDialog').show()" onstart="PF('Loading').show()"
+                                 onsuccess="PF('Loading').hide()"
+                                 rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:ekle')}"/>
+                <p:commandButton id="editButton" styleClass="ui-button-success" icon="pi pi-pencil" pt:data-tooltip="#{messages.buttonGuncelle}"
+                                 update=":OrtFiyatTarifesiEditForm:OrtFiyatTarifesiEditForm" oncomplete="PF('OrtFiyatTarifesiEditDialog').show()"
+                                 disabled="#{empty ortFiyatTarifesiController.selected}" onstart="PF('Loading').show()"
+                                 onsuccess="PF('Loading').hide()"
+                                 rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:guncelle')}"/>
+                <p:commandButton id="viewButton" styleClass="ui-button-info" icon="pi pi-search" pt:data-tooltip="#{messages.buttonDetay}"
+                                 update=":OrtFiyatTarifesiViewForm:OrtFiyatTarifesiViewForm" oncomplete="PF('OrtFiyatTarifesiViewDialog').show()"
+                                 disabled="#{empty ortFiyatTarifesiController.selected}" onstart="PF('Loading').show()"
+                                 onsuccess="PF('Loading').hide()"/>
+                <p:commandButton id="deleteButton" styleClass="ui-button-danger" icon="pi pi-trash" pt:data-tooltip="#{messages.buttonSil}"
+                                 actionListener="#{ortFiyatTarifesiController.delete}" update=":growl,datalist"
+                                 disabled="#{empty ortFiyatTarifesiController.selected}"
+                                 rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:sil')}">
+                    <p:confirm header="#{messages.ConfirmationHeader}" message="#{messages.ConfirmDeleteMessage}" icon="pi pi-exclamation-circle"/>
+                </p:commandButton>
+                <p:commandButton id="importButton" styleClass="ui-button-help" icon="pi pi-file-import" pt:data-tooltip="#{messages.buttonIceriAktar}"
+                                 actionListener="#{ortFiyatTarifesiImportController.clear}"
+                                 process="@this" update=":OrtFiyatTarifesiImportForm"
+                                 oncomplete="PF('OrtFiyatTarifesiImportDialog').show()"
+                                 onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                 rendered="#{syKullaniciController.hasPermission('ortfiyattarifesi:aktar')}"/>
+            </f:facet>
+
+        </coco:datatable>
+
+        <ui:include src="/confirmation.xhtml"/>
+
+    </h:form>
+
+</ui:composition>

@@ -144,7 +144,7 @@ public class Function {
     public static String getContentType(EnumRaporTuru reportType) {
         return switch (reportType) {
             case PDF -> "application/pdf";
-            case XLS -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            case XLS -> Constants.XLS_TEMPLATE_CONTENT_TYPE;
             case CSV -> "text/csv";
             case DOCX -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
             case PPT -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";

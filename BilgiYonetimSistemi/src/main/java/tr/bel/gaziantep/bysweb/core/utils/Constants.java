@@ -11,7 +11,7 @@ import java.util.Map;
  * @version 1.0.0
  * @since 13.06.2025 14:35
  */
-public class Constants implements java.io.Serializable{
+public class Constants implements java.io.Serializable {
     @Serial
     private static final long serialVersionUID = -7261898663529813594L;
 
@@ -28,7 +28,7 @@ public class Constants implements java.io.Serializable{
     public static final String USER_COUNTER = "userCounter";
     public static final String KAYIT_EKLENIRKEN_GUNCELLENIRKEN_HATA_OLUSTU = "kayitEklenirkenGuncellenirkenHataOlustu";
     public static final String PAROLA_DEGISTIRILMESI_GEREKLI = "parolaDegistirilmesiGerekli";
-    public static final String CP1254="Cp1254";
+    public static final String CP1254 = "Cp1254";
 
     public static final String ENGELSIZLER_KISI_DOSYALARI = "C:\\BYS\\Engelsizler\\Dosyalar\\";
     public static final String ENGELSIZLER_KISI_DOSYALARI_MAC = "/Users/omerfarukkurt/BYS/Engelsizler/Dosyalar/";
@@ -49,8 +49,10 @@ public class Constants implements java.io.Serializable{
     public static final String TABANLIK_TALEP_BELGE_KLASORU = "C:\\BYS\\Tabanlik\\Talep\\";
     public static final String TABANLIK_TALEP_BELGE_KLASORU_MAC = "/Users/omerfarukkurt/BYS/Tabanlik/Talep/";
 
-    public static final Map<String, String> THEMES ;
-    public static final Map<String, String> GRAPHIC_THEMES ;
+    public static final String XLS_TEMPLATE_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    public static final Map<String, String> THEMES;
+    public static final Map<String, String> GRAPHIC_THEMES;
 
     public static final String CAPTCHA_DENEME_SAYISI = "captchaDenemeSayisi";
     public static final String CAPTCHA_DENENEN_KULLANICI = "captchaDenenenKullanici";
@@ -81,7 +83,6 @@ public class Constants implements java.io.Serializable{
         themes.put("nova-light", "Nova Light");
         themes.put("saga-blue", "Saga Blue");
         themes.put("vela-blue", "Vela Blue");
-
 
 
         THEMES = Collections.unmodifiableMap(themes);
