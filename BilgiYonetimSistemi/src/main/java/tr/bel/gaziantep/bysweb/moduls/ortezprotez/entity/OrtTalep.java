@@ -51,7 +51,7 @@ public class OrtTalep extends BaseEntity {
     private EnumOrtTalepIslemTur talepIslemTur;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ORTISLEM_DETAY_TUR")
+    @JoinColumn(name = "ORTISLEM_DETAY_TUR_ID")
     private OrtIslemDetayTur ortIslemDetayTur;
 
     @Enumerated(EnumType.STRING)
