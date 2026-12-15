@@ -78,7 +78,8 @@ public enum EnumSyFiltreAnahtari implements BaseEnum {
     ORTTALEP_DURUMU("Ortez/Protez Talep Durumu"),
     ORTTALEP_TURU("Ortez/Protez Talep Türü"),
     TABTALEP_DURUMU("Tabanlık Talep Durumu"),
-    TABTALEP_UCRET_TURU("Tabanlık Ücret Türü");
+    TABTALEP_UCRET_TURU("Tabanlık Ücret Türü"),
+    ORTTALEP_ISLEM_TUR("Ortez Protez Talep İşlem Türü");
 
     private final String label;
 

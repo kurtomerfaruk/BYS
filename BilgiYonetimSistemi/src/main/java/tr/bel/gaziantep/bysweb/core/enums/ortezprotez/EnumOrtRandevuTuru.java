@@ -15,8 +15,7 @@ public enum EnumOrtRandevuTuru implements BaseEnum {
     OLCU("Ölçü"),
     PROVA("Prova"),
     YENIDEN_PROVA("Yeniden Prova"),
-    FIZIK_TEDAVI("Fizik Tedavi"),
-    TABANLIK("Tabanlık");
+    FIZIK_TEDAVI("Fizik Tedavi");
 
     private final String label;
 

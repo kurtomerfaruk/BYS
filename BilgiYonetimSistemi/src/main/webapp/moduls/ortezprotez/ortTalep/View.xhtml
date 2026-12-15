@@ -40,6 +40,12 @@
                     <span class="otd-pill big green">
                         <h:outputText value="#{ortTalepController.selected.durum.displayValue}"/>
                     </span>
+                    <span class="otd-pill big green">
+                        <h:outputText value="#{ortTalepController.selected.talepIslemTur.displayValue}"/>
+                    </span>
+                    <span class="otd-pill big green">
+                        <h:outputText value="#{ortTalepController.selected.ortIslemDetayTur.tanim}"/>
+                    </span>
                 </div>
 
                 <div class="otd-facts">
@@ -292,8 +298,8 @@
                             </div>
                         </h:panelGroup>
 
-                        <!-- Belge gerektiren adımlarda (ölçü formu, rapor, reçete, sözleşme, dekont, tutanak) doğrudan yükleme -->
-                        <h:panelGroup rendered="#{ortTalepController.primaryAction == enumOrtTalepIslem.TAMAMLA}">
+                        <!-- Belge gerektiren adımlarda (ölçü formu, rapor, reçete, sözleşme, dekont, tutanak, istem belgesi) doğrudan yükleme -->
+                        <h:panelGroup rendered="#{ortTalepBelgeController.requiredBelgeTuru != null}">
                             <div style="margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;">
                                 <div class="d-flex align-items-center gap-2 mb-2">
                                     <i class="pi pi-paperclip" style="color:#4361ee;"/>

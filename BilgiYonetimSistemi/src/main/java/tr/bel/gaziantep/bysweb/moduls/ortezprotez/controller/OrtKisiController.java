@@ -145,6 +145,9 @@ public class OrtKisiController extends AbstractKisiController<OrtKisi> {
         sehirDisi = this.getSelected().getGnlKisi().getGnlIl() == null || this.getSelected().getGnlKisi().getGnlIl().getId() != 27;
 
         getDisabledInfo();
+        if (this.getSelected().getGnlKisi().getCocukSayisi() == null) {
+            this.getSelected().getGnlKisi().setCocukSayisi((short) 0);
+        }
     }
 
     public void getDisabledInfo() {

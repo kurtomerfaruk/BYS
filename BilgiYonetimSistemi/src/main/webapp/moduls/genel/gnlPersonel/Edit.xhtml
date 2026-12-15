@@ -98,6 +98,10 @@
                      mask="#{messages.telefonFormat}" title="#{messages.telefonText}" size="14"
                      styleClass="tcUpdate"/>
 
+        <p:outputLabel value="#{messages.epostaAdresiLabel}" for="@next"/>
+        <p:inputText value="#{gnlKisiController.selected.epostaAdresi}"
+                     title="#{messages.epostaAdresiText}" styleClass="tcUpdate"/>
+
         <p:outputLabel value="#{messages.adresLabel}" for="@next"/>
         <p:inputTextarea rows="4" id="adres"
                          value="#{gnlPersonelController.selected.gnlKisi.adres}"

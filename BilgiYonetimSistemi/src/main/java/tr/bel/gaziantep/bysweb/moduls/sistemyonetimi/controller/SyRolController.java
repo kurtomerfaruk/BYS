@@ -102,7 +102,7 @@ public class SyRolController extends AbstractController<SyRol> {
         if (this.getSelected() == null) return;
         selectedYetkis =
                 this.getSelected().getSyRolYetkis().stream()
-                        .filter(x -> x.getSyRol().isAktif() && x.getSyYetki().isAktif())
+                        .filter(x -> x.getSyRol().isAktif() && x.getSyYetki().isAktif() && x.isAktif())
                         .map(SyRolYetki::getSyYetki)
                         .toList();
         yetkiList = yetkiService.findAll();

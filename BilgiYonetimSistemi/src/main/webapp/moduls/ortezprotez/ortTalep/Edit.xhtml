@@ -31,6 +31,27 @@
             <f:convertDateTime pattern="#{messages.tarihSaatFormat}" type="localDateTime"/>
         </p:inputText>
 
+        <p:outputLabel value="#{messages.islemTurLabel}" for="@next"/>
+        <p:selectOneMenu id="talepIslemTur" value="#{ortTalepController.selected.talepIslemTur}"
+                         required="true" converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+            <f:selectItems value="#{enumOrtTalepIslemTur.ALL_VALUES}"
+                           var="islemTurs"
+                           itemLabel="#{islemTurs.displayValue}"
+                           itemValue="#{islemTurs}"/>
+            <p:ajax event="change" update="ortIslemDetayTur"/>
+        </p:selectOneMenu>
+
+        <p:outputLabel value="#{messages.islemTurDetayLabel}" for="@next"/>
+        <p:selectOneMenu id="ortIslemDetayTur" value="#{ortTalepController.selected.ortIslemDetayTur}"
+                         required="true" converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+            <f:selectItems value="#{ortIslemDetayTurController.getByIslemTur(ortTalepController.selected.talepIslemTur)}"
+                           var="islemTurs"
+                           itemLabel="#{islemTurs.tanim}"
+                           itemValue="#{islemTurs}"/>
+        </p:selectOneMenu>
+
         <p:outputLabel value="#{messages.talepTuruLabel}" for="@next"/>
         <p:selectOneMenu id="talepTuru" value="#{ortTalepController.selected.talepTuru}"
                          required="true" converter="omnifaces.SelectItemsConverter">

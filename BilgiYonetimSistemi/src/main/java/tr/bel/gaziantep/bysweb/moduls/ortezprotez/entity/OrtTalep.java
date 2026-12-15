@@ -8,6 +8,7 @@ import org.hibernate.annotations.Nationalized;
 import tr.bel.gaziantep.bysweb.core.entity.BaseEntity;
 import tr.bel.gaziantep.bysweb.core.enums.genel.EnumGnlTalepTipi;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepDurumu;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepIslemTur;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTuru;
 
 import java.io.Serial;
@@ -44,6 +45,14 @@ public class OrtTalep extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ORTKISI_ID")
     private OrtKisi ortKisi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ISLEM_TUR")
+    private EnumOrtTalepIslemTur talepIslemTur;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ORTISLEM_DETAY_TUR")
+    private OrtIslemDetayTur ortIslemDetayTur;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "TALEP_TURU")

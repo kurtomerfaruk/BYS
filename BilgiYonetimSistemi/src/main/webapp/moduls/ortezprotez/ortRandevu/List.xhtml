@@ -47,6 +47,7 @@
                                         rightHeaderTemplate="dayGridMonth,timeGridWeek,timeGridDay,listYear" allDaySlot="true"
                                         timeZone="Asia/Istanbul" clientTimeZone="Asia/Istanbul" widgetVar="schedule" locale="tr">
                                 <p:ajax event="dateSelect" listener="#{ortRandevuController.onDateSelect}" update=":OrtRandevuCreateForm"
+                                        process="@this"
                                         onstart="PF('Loading').show()"
                                         onsuccess="PF('Loading').hide()"/>
                                 <p:ajax event="eventSelect" listener="#{ortRandevuController.onEventSelect}" update=":OrtRandevuEditForm"

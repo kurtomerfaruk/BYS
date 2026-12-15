@@ -16,10 +16,7 @@ import tr.bel.gaziantep.bysweb.core.enums.hafriyat.EnumHfFirmaTuru;
 import tr.bel.gaziantep.bysweb.core.enums.hafriyat.EnumHfMalCinsi;
 import tr.bel.gaziantep.bysweb.core.enums.hafriyat.EnumHfTahsilatTuru;
 import tr.bel.gaziantep.bysweb.core.enums.moralevi.EnumMeTalepDurumu;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtCihazTur;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtMalzemeDurumu;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepDurumu;
-import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepTuru;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.*;
 import tr.bel.gaziantep.bysweb.core.enums.psikiyatriklinigi.EnumPkEgitimTur;
 import tr.bel.gaziantep.bysweb.core.enums.psikiyatriklinigi.EnumPkModul;
 import tr.bel.gaziantep.bysweb.core.enums.psikiyatriklinigi.EnumPkTalepTuru;
@@ -485,6 +482,12 @@ public class FilterOptionService implements java.io.Serializable{
 
     public List<SelectItem> getTabTalepUcretTurs() {
         return Arrays.stream(EnumTabUcretTuru.values())
+                .map(value -> new SelectItem(value, value.getDisplayValue()))
+                .collect(Collectors.toList());
+    }
+
+    public List<SelectItem> getOrtTalepIslemTurs() {
+        return Arrays.stream(EnumOrtTalepIslemTur.values())
                 .map(value -> new SelectItem(value, value.getDisplayValue()))
                 .collect(Collectors.toList());
     }
