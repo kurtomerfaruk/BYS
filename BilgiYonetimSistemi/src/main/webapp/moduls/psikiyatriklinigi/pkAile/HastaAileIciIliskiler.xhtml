@@ -52,10 +52,10 @@
         <p:selectOneMenu value="#{pkAileController.selected.pkHastaAileIciIliski.ailedeEnCokKiminleAnlasir}"
                          converter="omnifaces.SelectItemsConverter">
             <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
-            <f:selectItems value="#{enumEbeveynIliski.ALL_VALUES}"
-                           var="ebeveynIliski"
-                           itemLabel="#{ebeveynIliski.displayValue}"
-                           itemValue="#{ebeveynIliski}"/>
+            <f:selectItems value="#{enumAkraba.ALL_VALUES}"
+                           var="akrabaItem"
+                           itemLabel="#{akrabaItem.displayValue}"
+                           itemValue="#{akrabaItem}"/>
             <p:ajax event="change" update="ailedeEnCokKiminleAnlasirAciklama"/>
         </p:selectOneMenu>
         <p:inputText id="ailedeEnCokKiminleAnlasirAciklama"
