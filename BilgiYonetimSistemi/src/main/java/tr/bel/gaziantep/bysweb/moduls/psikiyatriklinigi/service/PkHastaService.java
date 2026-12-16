@@ -1,6 +1,6 @@
 package tr.bel.gaziantep.bysweb.moduls.psikiyatriklinigi.service;
 
-import jakarta.ejb.Stateless;
+import jakarta.ejb.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.validation.constraints.Size;
@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
  * @since 22.09.2026 14:20
  */
 @Stateless
+@TransactionManagement(TransactionManagementType.CONTAINER)
 public class PkHastaService extends AbstractService<PkHasta> {
 
     @Serial
@@ -49,6 +50,7 @@ public class PkHastaService extends AbstractService<PkHasta> {
                 .orElse(null);
     }
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void update(PkHasta pkHasta, List<PkMadde> maddeList,
                        List<String> maddeKullananBireyler,
                        List<String> alkolKullananBireyler,

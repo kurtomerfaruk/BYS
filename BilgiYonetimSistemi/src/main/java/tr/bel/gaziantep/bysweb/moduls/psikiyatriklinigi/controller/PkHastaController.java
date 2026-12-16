@@ -11,7 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.primefaces.PrimeFaces;
 import org.primefaces.event.SelectEvent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractKisiController;
-import tr.bel.gaziantep.bysweb.core.controller.KpsController;
 import tr.bel.gaziantep.bysweb.core.enums.bys.EnumModul;
 import tr.bel.gaziantep.bysweb.core.enums.sistemyonetimi.EnumSyFiltreAnahtari;
 import tr.bel.gaziantep.bysweb.core.service.FilterOptionService;
@@ -20,12 +19,10 @@ import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
 import tr.bel.gaziantep.bysweb.core.utils.Function;
 import tr.bel.gaziantep.bysweb.core.utils.StringUtil;
 import tr.bel.gaziantep.bysweb.moduls.genel.entity.GnlKisi;
-import tr.bel.gaziantep.bysweb.moduls.genel.service.GnlKisiService;
 import tr.bel.gaziantep.bysweb.moduls.psikiyatriklinigi.entity.*;
 import tr.bel.gaziantep.bysweb.moduls.psikiyatriklinigi.service.PkHastaService;
 
 import java.io.Serial;
-import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -44,10 +41,6 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
 
     @Inject
     private PkHastaService service;
-    @Inject
-    private KpsController kpsController;
-    @Inject
-    private GnlKisiService gnlKisiService;
     @Inject
     private FilterOptionService filterOptionService;
 
@@ -87,20 +80,26 @@ public class PkHastaController extends AbstractKisiController<PkHasta> {
 
     @Override
     public PkHasta prepareCreate(ActionEvent event) {
-        PkHasta newItem;
-        try {
-            newItem = PkHasta.class.getDeclaredConstructor().newInstance();
-            newItem.setGnlKisi(new GnlKisi());
-            newItem.setBasvuruTarihi(LocalDateTime.now());
-            clearList();
-            this.setSelected(newItem);
-            initializeEmbeddableKey();
-            return newItem;
-        } catch (InstantiationException | IllegalAccessException | NoSuchMethodException |
-                 InvocationTargetException ex) {
-            log.error(null, ex);
-        }
-        return null;
+//        PkHasta newItem;
+//        try {
+//            newItem = PkHasta.class.getDeclaredConstructor().newInstance();
+//            newItem.setGnlKisi(new GnlKisi());
+//            newItem.setBasvuruTarihi(LocalDateTime.now());
+//            clearList();
+//            this.setSelected(newItem);
+//            initializeEmbeddableKey();
+//            return newItem;
+//        } catch (InstantiationException | IllegalAccessException | NoSuchMethodException |
+//                 InvocationTargetException ex) {
+//            log.error(null, ex);
+//        }
+//        return null;
+        PkHasta newItem = super.prepareCreate(event);
+        newItem.setGnlKisi(new GnlKisi());
+        newItem.setBasvuruTarihi(LocalDateTime.now());
+        clearList();
+        initializeEmbeddableKey();
+        return newItem;
     }
 
     private void clearList() {
