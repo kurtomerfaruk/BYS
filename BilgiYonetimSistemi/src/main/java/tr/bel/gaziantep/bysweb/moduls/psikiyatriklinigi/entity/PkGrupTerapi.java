@@ -47,7 +47,6 @@ public class PkGrupTerapi extends BaseEntity {
     @SQLRestriction("AKTIF=true")
     private List<PkGrupTerapiHasta> pkGrupTerapiHastaList = new ArrayList<>();
 
-
     @OneToMany(mappedBy = "pkGrupTerapi", fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @SQLRestriction("AKTIF=true")
     private List<PkGrupTerapiPersonel> pkGrupTerapiPersonelList = new ArrayList<>();

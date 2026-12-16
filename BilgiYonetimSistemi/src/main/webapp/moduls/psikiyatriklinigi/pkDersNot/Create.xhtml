@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:coco="jakarta.faces.composite/ui">
+
+<ui:composition>
+
+    <coco:createpage id="PkDersNotCreateForm"
+                     renderedListener="#{pkDersNotController.selected != null}"
+                     widgetVar="PkDersNotCreateDialog"
+                     actionListener="#{pkDersNotController.update()}"
+                     listForm="PkDersNotListForm"
+                     onShow="adjustMenuWidth('PkDersNotCreateForm')">
+
+        <p:outputLabel value="#{messages.tarihLabel}" for="@next"/>
+        <p:datePicker locale="tr" pattern="#{messages.tarihFormat}"
+                      value="#{pkDersNotController.selected.tarih}"
+                      title="#{messages.tarihLabel}" mask="true"
+                      monthNavigator="true" yearNavigator="true" showButtonBar="true"
+                      showIcon="true" showOnFocus="false" required="true">
+        </p:datePicker>
+
+        <p:outputLabel value="#{messages.dersLabel}" for="@next"/>
+        <p:selectOneMenu value="#{pkDersNotController.selected.pkDers}" filter="true" required="true"
+                         converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
+            <f:selectItems value="#{pkDersController.items}"
+                           var="dersItem"
+                           itemLabel="#{dersItem.tanim}"
+                           itemValue="#{dersItem}"/>
+        </p:selectOneMenu>
+
+        <p:outputLabel value="#{messages.konuLabel}" for="@next"/>
+        <p:inputText value="#{pkDersNotController.selected.konu}" title="#{messages.konuText}" size="50" maxlength="150"/>
+
+        <p:outputLabel value="#{messages.egitmenLabel}" for="@next"/>
+        <p:selectOneMenu value="#{pkDersNotController.selected.pkPersonel}" filter="true" required="true"
+                         converter="omnifaces.SelectItemsConverter">
+            <f:selectItem itemValue="#{null}" itemLabel="#{messages.seciniz}"/>
+            <f:selectItems value="#{pkPersonelController.items}"
+                           var="personelItem"
+                           itemLabel="#{personelItem.gnlPersonel.gnlKisi.adSoyad}"
+                           itemValue="#{personelItem}"/>
+        </p:selectOneMenu>
+
+        <p:outputLabel value="#{messages.hastalarLabel}" for="@next"/>
+        <p:selectCheckboxMenu value="#{pkDersNotController.hastaList}"
+                              converter="omnifaces.SelectItemsConverter"
+                              label="Hastalar" multiple="true" filter="true"
+                              filterMatchMode="contains" styleClass="checkboxMenu">
+            <f:selectItems value="#{pkHastaController.items}"
+                           var="hastas"
+                           itemValue="#{hastas}"
+                           itemLabel="#{hastas.gnlKisi.tcKimlikNo}-#{hastas.gnlKisi.adSoyad}"/>
+        </p:selectCheckboxMenu>
+
+
+        <p:outputLabel value="#{messages.aciklamaLabel}" for="@next"/>
+        <p:inputTextarea rows="2" autoResize="true" value="#{pkDersNotController.selected.aciklama}" title="#{messages.aciklamaText}"
+                         styleClass="w-100"/>
+
+    </coco:createpage>
+
+</ui:composition>
+
+</html>

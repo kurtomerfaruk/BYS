@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                xmlns:pt="jakarta.faces.passthrough"
+                xmlns:coco="jakarta.faces.composite/ui">
+
+    <h:form id="PkDersNotListForm" class="form-height">
+
+        <p:contextMenu id="PkDersNotDataTableContextMenu" for="datalist:datalist">
+            <p:menuitem value="#{messages.buttonEkle}"
+                        onclick="document.getElementById('PkDersNotListForm:datalist:datalist:createButton').click();"
+                        icon="pi pi-plus" rendered="#{syKullaniciController.hasPermission('pkdersnot:ekle')}"/>
+            <p:menuitem value="#{messages.buttonGuncelle}"
+                        onclick="document.getElementById('PkDersNotListForm:datalist:datalist:editButton').click();"
+                        icon="pi pi-pencil" rendered="#{syKullaniciController.hasPermission('pkdersnot:guncelle')}"/>
+            <p:menuitem value="#{messages.buttonDetay}"
+                        onclick="document.getElementById('PkDersNotListForm:datalist:datalist:viewButton').click();"
+                        icon="pi pi-search"/>
+            <p:menuitem value="#{messages.buttonSil}"
+                        onclick="document.getElementById('PkDersNotListForm:datalist:datalist:deleteButton').click();"
+                        icon="pi pi-trash" rendered="#{syKullaniciController.hasPermission('pkdersnot:sil')}"/>
+        </p:contextMenu>
+
+        <coco:datatable id="datalist"
+                        value="#{pkDersNotController.lazyItems}"
+                        rowKey="#{item.id}"
+                        selection="#{pkDersNotController.selected}"
+                        filtered="#{pkDersNotController.filtered}"
+                        rowselect=":PkDersNotListForm:datalist:datalist:createButton,:PkDersNotListForm:datalist:datalist:viewButton,:PkDersNotListForm:datalist:datalist:editButton,:PkDersNotListForm:datalist:datalist:deleteButton"
+                        rowDblselect="document.getElementById('PkDersNotListForm:datalist:datalist:editButton').click()"
+                        contextMenu=":PkDersNotListForm:datalist:datalist:createButton :PkDersNotListForm:datalist:datalist:viewButton :PkDersNotListForm:datalist:datalist:editButton :PkDersNotListForm:datalist:datalist:deleteButton"
+                        selectListener="#{pkDersNotController.resetParents}"
+                        controller="#{pkDersNotController}"
+                        header="#{messages.grupTerapiListesi}">
+
+            <p:ajax event="colResize" listener="#{pkDersNotController.onResize}"/>
+
+            <f:facet name="paginatorBottomLeft">
+                <p:commandButton id="createButton" styleClass="ui-button-primary" icon="pi pi-plus" pt:data-tooltip="#{messages.buttonEkle}"
+                                 actionListener="#{pkDersNotController.prepareCreate}" update=":PkDersNotCreateForm:PkDersNotCreateForm"
+                                 oncomplete="PF('PkDersNotCreateDialog').show()" onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                 rendered="#{syKullaniciController.hasPermission('pkdersnot:ekle')}"/>
+                <p:commandButton id="editButton" styleClass="ui-button-success" icon="pi pi-pencil" pt:data-tooltip="#{messages.buttonGuncelle}"
+                                 update=":PkDersNotEditForm:PkDersNotEditForm"
+                                 oncomplete="PF('PkDersNotEditDialog').show()" disabled="#{empty pkDersNotController.selected}"
+                                 onstart="PF('Loading').show()" onsuccess="PF('Loading').hide()"
+                                 actionListener="#{pkDersNotController.readInfo()}"
+                                 rendered="#{syKullaniciController.hasPermission('pkdersnot:guncelle')}"/>
+                <p:commandButton id="viewButton" styleClass="ui-button-info" icon="pi pi-search" pt:data-tooltip="#{messages.buttonDetay}"
+                                 update=":PkDersNotViewForm:PkDersNotViewForm"
+                                 oncomplete="PF('PkDersNotViewDialog').show()" disabled="#{empty pkDersNotController.selected}"
+                                 onstart="PF('Loading').show()"
+                                 onsuccess="PF('Loading').hide()"/>
+                <p:commandButton id="deleteButton" styleClass="ui-button-danger" pt:data-tooltip="#{messages.buttonSil}" icon="pi pi-trash"
+                                 actionListener="#{pkDersNotController.delete}"
+                                 update=":growl,datalist" disabled="#{empty pkDersNotController.selected}"
+                                 rendered="#{syKullaniciController.hasPermission('pkdersnot:sil')}">
+                    <p:confirm header="#{messages.ConfirmationHeader}" message="#{messages.ConfirmDeleteMessage}" icon="pi pi-warning"/>
+                </p:commandButton>
+            </f:facet>
+
+        </coco:datatable>
+
+
+        <ui:include src="/confirmation.xhtml"/>
+
+    </h:form>
+
+</ui:composition>
