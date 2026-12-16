@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.Nationalized;
 import tr.bel.gaziantep.bysweb.core.entity.BaseEntity;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtOdemeSekli;
 
 import java.io.Serial;
 import java.math.BigDecimal;
@@ -42,10 +43,9 @@ public class OrtTalepOdeme extends BaseEntity {
     @Column(name = "ODEME_TARIHI")
     private LocalDateTime odemeTarihi;
 
-    @Size(max = 50)
-    @Nationalized
-    @Column(name = "ODEME_SEKLI", length = 50)
-    private String odemeSekli;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ODEME_SEKLI")
+    private EnumOrtOdemeSekli odemeSekli;
 
     @Size(max = 100)
     @Nationalized

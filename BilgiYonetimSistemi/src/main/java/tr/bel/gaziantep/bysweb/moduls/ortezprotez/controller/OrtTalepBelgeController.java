@@ -12,6 +12,7 @@ import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import tr.bel.gaziantep.bysweb.core.controller.AbstractController;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtBelgeTuru;
+import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtOdemeSekli;
 import tr.bel.gaziantep.bysweb.core.enums.ortezprotez.EnumOrtTalepIslem;
 import tr.bel.gaziantep.bysweb.core.utils.Constants;
 import tr.bel.gaziantep.bysweb.core.utils.FacesUtil;
@@ -64,7 +65,7 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
     private BigDecimal odemeTutar;
     @Getter
     @Setter
-    private String odemeSekli;
+    private EnumOrtOdemeSekli odemeSekli;
     @Getter
     @Setter
     private String dekontNo;
@@ -228,7 +229,7 @@ public class OrtTalepBelgeController extends AbstractController<OrtTalepBelge> {
             FacesUtil.addErrorMessage("Ödeme tutarı sıfırdan büyük olmalıdır.");
             return;
         }
-        if (odemeSekli == null || odemeSekli.isBlank() || dekontNo == null || dekontNo.isBlank()) {
+        if (odemeSekli == null || dekontNo == null || dekontNo.isBlank()) {
             FacesUtil.addErrorMessage("Ödeme şekli ve dekont no zorunludur.");
             return;
         }

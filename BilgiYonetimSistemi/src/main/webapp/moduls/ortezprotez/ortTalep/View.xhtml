@@ -130,8 +130,16 @@
                                         <p:outputLabel value="#{messages.odemeSekliLabel}" for="@next"/>
                                     </td>
                                     <td>
-                                        <p:inputText value="#{ortTalepBelgeController.odemeSekli}"
-                                                     title="#{messages.odemeSekliLabel}"/>
+                                        <!--                                        <p:inputText value="#{ortTalepBelgeController.odemeSekli}"-->
+                                        <!--                                                     title="#{messages.odemeSekliLabel}"/>-->
+                                        <p:selectOneMenu value="#{ortTalepBelgeController.odemeSekli}"
+                                                         converter="omnifaces.SelectItemsConverter">
+                                            <f:selectItem itemLabel="#{messages.seciniz}" itemValue="#{null}"/>
+                                            <f:selectItems value="#{enumOdemeSekli.ALL_VALUES}"
+                                                           var="odemeSeklis"
+                                                           itemLabel="#{odemeSeklis.displayValue}"
+                                                           itemValue="#{odemeSeklis}"/>
+                                        </p:selectOneMenu>
                                     </td>
                                     <td>
                                         <p:outputLabel value="#{messages.dekontNoLabel}" for="@next"/>
@@ -673,15 +681,15 @@
                 <div class="otd-pane" id="otd-teslimat">
                     <p:dataTable value="#{ortTalepController.teslimatlar}" var="teslimat"
                                  emptyMessage="#{messages.kayitBulunamadi}" styleClass="w-100" size="small">
-                        <p:column headerText="#{messages.teslimTarihiLabel}">
+                        <p:column headerText="#{messages.teslimTarihiText}">
                             <h:outputText value="#{teslimat.teslimTarihi}">
                                 <f:convertDateTime pattern="#{messages.tarihSaatFormat}" type="localDateTime"/>
                             </h:outputText>
                         </p:column>
-                        <p:column headerText="#{messages.teslimEdenPersonelLabel}">
+                        <p:column headerText="#{messages.teslimEdenPersonelText}">
                             <h:outputText value="#{teslimat.teslimEden.gnlPersonel.gnlKisi.adSoyad}"/>
                         </p:column>
-                        <p:column headerText="#{messages.teslimAlanLabel}">
+                        <p:column headerText="#{messages.teslimAlanText}">
                             <h:outputText value="#{teslimat.teslimAlan.adSoyad}"/>
                         </p:column>
                         <p:column headerText="#{messages.aciklamaText}">

@@ -69,7 +69,7 @@ public class PkHastaCocuklukDonemi extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "UYUM_SORUNU_VAR_MI")
-    private EnumEvetHayir uyumSorunuVarMi;
+    private EnumVarYok uyumSorunuVarMi;
 
     @Size(max = 50)
     @Nationalized
