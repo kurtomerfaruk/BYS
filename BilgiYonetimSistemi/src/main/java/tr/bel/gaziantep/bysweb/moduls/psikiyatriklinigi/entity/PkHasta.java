@@ -137,6 +137,11 @@ public class PkHasta extends BaseEntity {
     @Column(name = "SIGARA_KULLANIMI")
     private EnumVarYok sigaraKullanimi;
 
+    @Nationalized
+    @Lob
+    @Column(name = "KULLANDIGI_ILACLAR")
+    private String kullandigiIlaclar;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "EN_SIK_KULLANILAN_PKMADDE_ID_1")
     private PkMadde enSikKullanilanMadde1;

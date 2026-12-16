@@ -267,6 +267,10 @@
                        itemLabel="#{maddeTurs.tanim}"/>
     </p:selectCheckboxMenu>
 
+    <p:outputLabel value="#{messages.kullandigiIlaclarLabel}" for="@next"/>
+    <p:inputTextarea value="#{pkHastaController.selected.kullandigiIlaclar}" rows="2" autoResize="false"
+                     styleClass="w-100"/>
+
 
     <p:outputLabel value="#{messages.enSikKullanilanMadde1Label}" for="@next"/>
     <p:selectOneMenu value="#{pkHastaController.selected.enSikKullanilanMadde1}"
